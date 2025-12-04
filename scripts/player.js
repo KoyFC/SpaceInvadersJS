@@ -8,8 +8,8 @@ class Player extends GameObject {
 
         this.image = null;
 
-        loadImage("images/spritesheet.png", (img) => {
-            const scale = 2;
+        loadImage("images/redBloon.png", (img) => {
+            const scale = 8;
             
             this.image = img;
             this.width = img.width * scale;

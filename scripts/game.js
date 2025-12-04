@@ -5,7 +5,7 @@ g_canvas.width = window.innerWidth;
 g_canvas.height = window.innerHeight;
 g_canvas.style.position = "absolute";
 document.body.appendChild(g_canvas);
-
+g_ctx.imageSmoothingEnabled = false;
 
 // ---- HELPER FUNCTIONS ----
 function loadImage(src, callback) {
