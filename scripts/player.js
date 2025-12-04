@@ -10,9 +10,13 @@ class Player extends GameObject {
 
         loadImage("images/spritesheet.png", (img) => {
             const scale = 2;
+            
             this.image = img;
             this.width = img.width * scale;
             this.height = img.height * scale;
+
+            this.x = (g_canvas.width - this.width) / 2;
+            this.y = g_canvas.height - this.height - 20; // si quieres colocarlo abajo, por ejemplo
 
             this.isInitialized = true;
         });
@@ -20,8 +24,7 @@ class Player extends GameObject {
 
     start() 
 	{ 
-        this.x = (g_canvas.width - this.width) * 0.5;
-        this.y = g_canvas.height * 7 / 8;
+        
 	}
 
     update(dt) 
@@ -30,11 +33,12 @@ class Player extends GameObject {
 
 		if(this.isInitialized && this.isActive)
 		{
-            if (g_keysDown["KeyA"]) {
+            let leftPressed = g_keysDown["KeyA"] || g_keysDown["ArrowLeft"];
+            let rightPressed = g_keysDown["KeyD"] || g_keysDown["ArrowRight"];
+            if (leftPressed) {
                 this.x -= this.speed * dt;
             }
-
-            if (g_keysDown["KeyD"]) {
+            if (rightPressed) {
                 this.x += this.speed * dt;
             }
             

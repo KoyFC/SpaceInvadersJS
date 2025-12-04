@@ -44,9 +44,9 @@ function main(timestamp) {
 
     // 1) Start for uninitialized objects
     for (const obj of g_gameObjects) {
-        if (!obj.isInitialized) {
+        if (!obj.didStart) {
             obj.start();
-            obj.isInitialized = true;
+            obj.didStart = true;
         }
     }
 

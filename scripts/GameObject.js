@@ -6,6 +6,7 @@ class GameObject {
         this.z = z; 
         this.isActive = true;
 		this.isInitialized = false; 
+		this.didStart = false;
     }
 
     start() 
