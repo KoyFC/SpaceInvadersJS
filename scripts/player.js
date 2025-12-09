@@ -7,11 +7,12 @@ class Player extends GameObject {
         this.height = 8;
         
         this.isMoving = false;
+        this.previousFrameMoving = false;
 
         this.image = null;
 
-        const images = [];
-        let index = 0;
+        this.images = [];
+        this.currentIndex = 0;
 
         loadImage("images/monkey2.png", (img) => {
             const scale = 8;
@@ -24,28 +25,30 @@ class Player extends GameObject {
             this.y = g_canvas.height - this.height - 20; // si quieres colocarlo abajo, por ejemplo
 
             this.isInitialized = true;
-            images.push(img);
+            this.images.push(img);
         });
 
         loadImage("images/monkey3.png", (img) => {
             this.isInitialized = true;
-            images.push(img);
+            this.images.push(img);
         });
 
         loadImage("images/monkey1.png", (img) => {
             this.isInitialized = true;
-            images.push(img);
+            this.images.push(img);
         });
 
-        setInterval(() => {
-            if (this.isMoving ){
-                index = (index + 1) % 2;
-                images.src = images[index];
-                this.image = images[index];
-            }else{
-                this.image = images[2];
-            }   
-        }, 200);
+        setInterval(() => this.CycleImages(), 200);
+    }
+
+    CycleImages() {
+        if (this.isMoving){
+            this.currentIndex = (this.currentIndex + 1) % 2;
+            this.images.src = this.images[this.currentIndex];
+            this.image = this.images[this.currentIndex];
+        }else{
+            this.image = this.images[2];
+        }   
     }
 
     start() 
@@ -70,7 +73,12 @@ class Player extends GameObject {
         
         this.x = clamp(this.x, 0, g_canvas.width - this.width);
 		 
+        this.previousFrameMoving = this.isMoving;
         this.isMoving = leftPressed || rightPressed;
+
+        if (this.isMoving != this.previousFrameMoving) {
+            this.CycleImages();
+        }
 	 }
 
     render(ctx) 
