@@ -15,15 +15,6 @@ class Player extends GameObject {
         this.currentIndex = 0;
 
         loadImage("images/monkey2.png", (img) => {
-            const scale = 8;
-            
-            this.image = img;
-            this.width = img.width * scale;
-            this.height = img.height * scale;
-
-            this.x = (g_canvas.width - this.width) / 2;
-            this.y = g_canvas.height - this.height - 20; // si quieres colocarlo abajo, por ejemplo
-
             this.isInitialized = true;
             this.images.push(img);
         });
@@ -34,6 +25,15 @@ class Player extends GameObject {
         });
 
         loadImage("images/monkey1.png", (img) => {
+            const scale = 8;
+            
+            this.image = img;
+            this.width = img.width * scale;
+            this.height = img.height * scale;
+
+            this.x = (g_canvas.width - this.width) / 2;
+            this.y = g_canvas.height - this.height - 20;
+
             this.isInitialized = true;
             this.images.push(img);
         });
@@ -59,10 +59,26 @@ class Player extends GameObject {
 
     update(dt) 
 	{
-        const clamp = (num, min, max) => Math.min(Math.max(num, min), max)
+        if(!this.isInitialized || !this.isActive) return;
 
-		if(!this.isInitialized || !this.isActive) return;
-		
+        this.handleMovement(dt);
+
+        if (g_keysDown["Space"]) {
+            this.fireProjectile();
+        }
+	}
+
+    render(ctx) 
+	{ 
+		if(this.isInitialized && this.isActive)
+		{
+            ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
+		}
+	}
+
+    handleMovement(dt) {
+        const clamp = (num, min, max) => Math.min(Math.max(num, min), max);
+
         let leftPressed = g_keysDown["KeyA"] || g_keysDown["ArrowLeft"];
         let rightPressed = g_keysDown["KeyD"] || g_keysDown["ArrowRight"];
         let speedDirection = 0;
@@ -76,7 +92,7 @@ class Player extends GameObject {
         const previousX = this.x;
         this.x += this.speed * speedDirection * dt;
         this.x = clamp(this.x, 0, g_canvas.width - this.width);
-		 
+
         this.previousFrameMoving = this.isMoving;
         // this.isMoving = speedDirection != 0;
         this.isMoving = (leftPressed != rightPressed) && (this.x != previousX);
@@ -84,15 +100,13 @@ class Player extends GameObject {
         if (this.isMoving != this.previousFrameMoving) {
             this.CycleImages();
         }
-	}
+    }
 
-    render(ctx) 
-	{ 
-		if(this.isInitialized && this.isActive)
-		{
-            ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
-		}
-	}
+    fireProjectile() 
+    {
+        console.log("Player fired projectile");
+        // let projectile = new Projectile()
+    }
 
     onTick() 
     {
