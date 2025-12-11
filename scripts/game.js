@@ -7,6 +7,18 @@ g_canvas.style.position = "absolute";
 document.body.appendChild(g_canvas);
 g_ctx.imageSmoothingEnabled = false;
 
+
+// ---- INTERNAL GAME RESOLUTION ----
+const INTERNAL_WIDTH = 224;
+const INTERNAL_HEIGHT = 256;
+
+var g_internalCanvas = document.createElement("canvas");
+var g_internalCtx = g_internalCanvas.getContext("2d");
+g_internalCanvas.width = INTERNAL_WIDTH;
+g_internalCanvas.height = INTERNAL_HEIGHT;
+g_internalCtx.imageSmoothingEnabled = false;
+
+
 // ---- HELPER FUNCTIONS ----
 function loadImage(src, callback) {
     const img = new Image();
@@ -79,12 +91,33 @@ function main(timestamp) {
     }
 
     // 3) Render
-    g_ctx.clearRect(0, 0, g_canvas.width, g_canvas.height);
+    g_internalCtx.fillStyle = "#FFFFFF";
+    g_internalCtx.fillRect(0, 0, g_internalCanvas.width, g_internalCanvas.height);
     for (const obj of g_gameObjects) {
         if (obj.isActive) {
-            obj.render(g_ctx);
+            obj.render(g_internalCtx);
         }
     }
+
+    // 4) Scale and draw to main canvas
+    g_ctx.fillStyle = "#333333";
+    g_ctx.fillRect(0, 0, g_canvas.width, g_canvas.height);
+    
+    // Calculate scaling to maintain aspect ratio
+    const scaleX = g_canvas.width / INTERNAL_WIDTH;
+    const scaleY = g_canvas.height / INTERNAL_HEIGHT;
+    const scale = Math.min(scaleX, scaleY);
+    
+    const destWidth = INTERNAL_WIDTH * scale;
+    const destHeight = INTERNAL_HEIGHT * scale;
+    const destX = (g_canvas.width - destWidth) / 2;
+    const destY = (g_canvas.height - destHeight) / 2;
+    
+    g_ctx.drawImage(
+        g_internalCanvas,
+        0, 0, INTERNAL_WIDTH, INTERNAL_HEIGHT,
+        destX, destY, destWidth, destHeight
+    );
 
     requestAnimationFrame(main);
 }

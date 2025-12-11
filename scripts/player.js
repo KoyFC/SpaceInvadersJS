@@ -2,7 +2,7 @@ class Player extends GameObject {
     constructor(x = 0, y = 0, z = 0) 
 	{
         super(x, y, z);
-        this.speed = 500;
+        this.speed = 150;
         this.width = 16;
         this.height = 8;
         
@@ -25,14 +25,14 @@ class Player extends GameObject {
         });
 
         loadImage("images/monkey1.png", (img) => {
-            const scale = 8;
+            const scale = 1;
             
             this.image = img;
             this.width = img.width * scale;
             this.height = img.height * scale;
 
-            this.x = (g_canvas.width - this.width) / 2;
-            this.y = g_canvas.height - this.height - 20;
+            this.x = (g_internalCanvas.width - this.width) / 2;
+            this.y = g_internalCanvas.height - this.height - 20;
 
             this.isInitialized = true;
             this.images.push(img);
@@ -89,7 +89,7 @@ class Player extends GameObject {
 
         const previousX = this.x;
         this.x += this.speed * speedDirection * dt;
-        this.x = clamp(this.x, 0, g_canvas.width - this.width);
+        this.x = clamp(this.x, 0, g_internalCanvas.width - this.width);
 
         this.previousFrameMoving = this.isMoving;
         // this.isMoving = speedDirection != 0;

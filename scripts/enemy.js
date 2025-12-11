@@ -26,7 +26,7 @@ class Enemy extends GameObject{
         this.currentIndex = 0;
 
         loadImage(color.sprite1, (img) => {
-            const scale = 8;
+            const scale = 1;
             
             this.image = img;
             this.width = img.width * scale;
