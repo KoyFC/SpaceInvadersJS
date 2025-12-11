@@ -20,13 +20,28 @@ let g_keysDown = {};
 
 addEventListener("keydown", function (e) {
     g_keysDown[e.code] = true;
-    console.log(g_keysDown);
+    // console.log(g_keysDown);
 }, false);
 
 addEventListener("keyup", function (e) {
     delete g_keysDown[e.code];
     
 }, false);
+
+
+// ---- TICK MANAGEMENT ----
+const TICK_INTERVAL = 1000;
+const g_tickers = [];
+
+function registerTicker(ticker) {
+    g_tickers.push(ticker);
+}
+
+function invokeTick() {
+    for (const ticker of g_tickers) {
+        ticker.onTick();
+    }
+}
 
 
 // ---- GAME OBJECT MANAGEMENT ----
@@ -78,4 +93,6 @@ function waitForGOInit() {
 }
 
 waitForGOInit();
-requestAnimationFrame(main);
+setInterval(invokeTick, TICK_INTERVAL);
+
+// requestAnimationFrame(main);

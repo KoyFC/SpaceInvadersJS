@@ -39,6 +39,7 @@ class Player extends GameObject {
         });
 
         setInterval(() => this.CycleImages(), 200);
+        registerTicker(this);
     }
 
     CycleImages() {
@@ -83,7 +84,7 @@ class Player extends GameObject {
         if (this.isMoving != this.previousFrameMoving) {
             this.CycleImages();
         }
-	 }
+	}
 
     render(ctx) 
 	{ 
@@ -92,4 +93,9 @@ class Player extends GameObject {
             ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
 		}
 	}
+
+    onTick() 
+    {
+        console.log("Player ticker ticked");
+    }
 }
