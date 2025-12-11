@@ -68,10 +68,24 @@ const g_gameObjects = [];
 let g_player = new Player();
 g_gameObjects.push(g_player);
 
-let g_enemy = new Enemy(Color.RED, 200, 50);
+function spawnEnemies(rows, cols, spacingX, spacingY) {
+    const startX = 20;
+    const startY = 20;
+
+    for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+            let enemy = new Enemy(Color.RED, startX + col * spacingX, startY + row * spacingY);
+            g_gameObjects.push(enemy);
+        }
+    }
+}
+
+spawnEnemies(5, 12, 16, 16);
+
+let g_enemy = new Enemy(Color.RED, 200, 150);
 g_gameObjects.push(g_enemy);
 
-let g_enemy2 = new Enemy(Color.BLUE, 100, 50);
+let g_enemy2 = new Enemy(Color.BLUE, 100, 150);
 g_gameObjects.push(g_enemy2);
 
 
