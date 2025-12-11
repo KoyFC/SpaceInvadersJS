@@ -18,6 +18,13 @@ g_internalCanvas.width = INTERNAL_WIDTH;
 g_internalCanvas.height = INTERNAL_HEIGHT;
 g_internalCtx.imageSmoothingEnabled = false;
 
+function onResize() {
+    g_canvas.width  = window.innerWidth;
+    g_canvas.height = window.innerHeight;
+    g_ctx.imageSmoothingEnabled = false;
+}
+window.addEventListener("resize", onResize);
+
 
 // ---- HELPER FUNCTIONS ----
 function loadImage(src, callback) {
