@@ -64,17 +64,21 @@ class Player extends GameObject {
 		
         let leftPressed = g_keysDown["KeyA"] || g_keysDown["ArrowLeft"];
         let rightPressed = g_keysDown["KeyD"] || g_keysDown["ArrowRight"];
+        let speedDirection = 0;
         if (leftPressed) {
-            this.x -= this.speed * dt;
+            speedDirection -= 1;
         }
         if (rightPressed) {
-            this.x += this.speed * dt;
+            speedDirection += 1;
         }
+
+        this.x += this.speed * speedDirection * dt;
         
         this.x = clamp(this.x, 0, g_canvas.width - this.width);
 		 
         this.previousFrameMoving = this.isMoving;
-        this.isMoving = leftPressed || rightPressed;
+        // this.isMoving = speedDirection != 0;
+        this.isMoving = leftPressed != rightPressed;
 
         if (this.isMoving != this.previousFrameMoving) {
             this.CycleImages();
