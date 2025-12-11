@@ -16,17 +16,11 @@ class GameObject {
 
     update(dt) 
 	{
-		if(this.isInitialized && this.isActive)
-		{
-
-		}
-	 }
+		if(!this.isInitialized || !this.isActive) return;
+	}
 
     render(ctx) 
 	{ 
-		if(this.isInitialized && this.isActive)
-		{
-
-		}
+		if(!this.isInitialized || !this.isActive) return;
 	}
 }

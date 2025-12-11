@@ -1,0 +1,67 @@
+const Color = Object.freeze({
+    RED: {
+        sprite1: "images/redBloon.png",
+        sprite2: "images/redBloon2.png"
+    },
+    BLUE: {
+        sprite1: "images/blueBloon.png",
+        sprite2: "images/blueBloon2.png"
+    },
+    GREEN: {
+        sprite1: "images/greenBloon.png",
+        sprite2: "images/greenBloon2.png"
+    }
+});
+
+class Enemy extends GameObject{
+    constructor(color, x = 0, y = 0) 
+	{
+        super(x, y, 2);
+        this.isActive = true;
+
+		this.isInitialized = false;
+
+        this.image = null;
+        this.images = [];
+        this.currentIndex = 0;
+
+        loadImage(color.sprite1, (img) => {
+            const scale = 8;
+            
+            this.image = img;
+            this.width = img.width * scale;
+            this.height = img.height * scale;
+
+            this.isInitialized = true;
+            this.images.push(img);
+        });
+
+        loadImage(color.sprite2, (img) => {
+            this.isInitialized = true;
+            this.images.push(img);
+        });
+
+        registerTicker(this);
+    }
+
+    start() 
+	{ 
+        console.log("Enemy started");
+	}
+
+    update(dt) 
+	{
+		if(!this.isInitialized || !this.isActive) return;
+	}
+
+    render(ctx) 
+	{ 
+		if(!this.isInitialized || !this.isActive) return;
+        ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
+	}
+
+    onTick() {
+        this.currentIndex = (this.currentIndex + 1) % 2;
+        this.image = this.images[this.currentIndex];
+    }
+}

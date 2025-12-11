@@ -49,8 +49,14 @@ const g_gameObjects = [];
 let g_player = new Player();
 g_gameObjects.push(g_player);
 
+let g_enemy = new Enemy(Color.RED, 200, 50);
+g_gameObjects.push(g_enemy);
 
-// ---- GAME LOOP SETUP ----
+let g_enemy2 = new Enemy(Color.BLUE, 100, 50);
+g_gameObjects.push(g_enemy2);
+
+
+// ---- GAME LOOP ----
 let g_lastTime = performance.now();
 
 function main(timestamp) {

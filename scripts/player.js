@@ -45,7 +45,6 @@ class Player extends GameObject {
     CycleImages() {
         if (this.isMoving){
             this.currentIndex = (this.currentIndex + 1) % 2;
-            this.images.src = this.images[this.currentIndex];
             this.image = this.images[this.currentIndex];
         }else{
             this.image = this.images[2];
@@ -70,10 +69,9 @@ class Player extends GameObject {
 
     render(ctx) 
 	{ 
-		if(this.isInitialized && this.isActive)
-		{
-            ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
-		}
+		if(!this.isInitialized || !this.isActive) return;
+        
+        ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
 	}
 
     handleMovement(dt) {
