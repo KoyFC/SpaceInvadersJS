@@ -73,13 +73,13 @@ class Player extends GameObject {
             speedDirection += 1;
         }
 
+        const previousX = this.x;
         this.x += this.speed * speedDirection * dt;
-        
         this.x = clamp(this.x, 0, g_canvas.width - this.width);
 		 
         this.previousFrameMoving = this.isMoving;
         // this.isMoving = speedDirection != 0;
-        this.isMoving = leftPressed != rightPressed;
+        this.isMoving = (leftPressed != rightPressed) && (this.x != previousX);
 
         if (this.isMoving != this.previousFrameMoving) {
             this.CycleImages();
