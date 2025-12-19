@@ -143,6 +143,18 @@ function main(timestamp) {
     requestAnimationFrame(main);
 }
 
+let LORAX = 
+[
+    //Lorax
+    {
+        idle: {src: "images/lorax.png", frames: 5, fps: 5},  
+    },
+]
+
+let newLorax = new lorax(LORAX[0]);
+console.log(newLorax);
+g_gameObjects.push(newLorax);
+
 function waitForGOInit() {
     let ready = g_gameObjects.every(go => go.isInitialized);
     if (!ready) {
