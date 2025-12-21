@@ -11,7 +11,7 @@ class GameObject {
 
     start() 
 	{ 
-
+		this.didStart = true;
 	}
 
     update(dt) 

@@ -83,7 +83,6 @@ const g_outerObjects = [];
 let g_player = new Player();
 g_gameObjects.push(g_player);
 
-
 function spawnEnemies(rows, cols, spacingX, spacingY) {
     const startX = 20;
     const startY = 20;
@@ -97,12 +96,9 @@ function spawnEnemies(rows, cols, spacingX, spacingY) {
 }
 
 spawnEnemies(5, 12, 16, 16);
+let g_enemyCount = g_gameObjects.filter(obj => obj instanceof Enemy).length;
 
-let g_enemy = new Enemy(Color.RED, 200, 150);
-g_gameObjects.push(g_enemy);
-
-let g_enemy2 = new Enemy(Color.BLUE, 100, 150);
-g_gameObjects.push(g_enemy2);
+let g_projectile = null;
 
 
 // ---- GAME LOOP ----
