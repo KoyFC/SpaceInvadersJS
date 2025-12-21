@@ -7,7 +7,10 @@
     <link rel="stylesheet" type="text/css" href="style.css">
 </head>
 <body>
-    <canvas id="gameCanvas" width="224" height="256"></canvas>
+    <div id="canvasContainer">
+        <canvas id="gameCanvas" width="224" height="256"></canvas>
+        <canvas id="outerCanvas"></canvas>
+    </div>
     <script src="scripts/GameObject.js"></script>
     <script src="scripts/SpriteSheet.js"></script>
     <script src="scripts/Player.js"></script>

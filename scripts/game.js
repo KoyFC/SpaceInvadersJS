@@ -2,13 +2,21 @@ const INTERNAL_WIDTH = 224;
 const INTERNAL_HEIGHT = 256;
 
 // ---- CANVAS SETUP ----
-var g_canvas = document.getElementById("gameCanvas");
+const g_canvas = document.getElementById("gameCanvas");
 g_canvas.width = INTERNAL_WIDTH;
 g_canvas.height = INTERNAL_HEIGHT;
 document.body.appendChild(g_canvas);
 
-var g_ctx = g_canvas.getContext("2d");
+const g_ctx = g_canvas.getContext("2d");
 g_ctx.imageSmoothingEnabled = false;
+
+const g_outerCanvas = document.getElementById("outerCanvas");
+g_outerCanvas.width = document.body.clientWidth;
+g_outerCanvas.height = document.body.clientHeight;
+document.body.appendChild(g_outerCanvas);
+
+const g_outerCtx = g_outerCanvas.getContext("2d");
+g_outerCtx.imageSmoothingEnabled = false;
 
 function resizeCanvas() {
     const availableWidth  = window.innerWidth  * 0.9;
@@ -20,11 +28,17 @@ function resizeCanvas() {
 
     g_canvas.style.width  = INTERNAL_WIDTH  * scale + "px";
     g_canvas.style.height = INTERNAL_HEIGHT * scale + "px";
+
+    g_outerCanvas.width = window.innerWidth;
+    g_outerCanvas.height = window.innerHeight;
+    g_outerCtx.imageSmoothingEnabled = false;
 }
 
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 g_canvas.style.visibility = "visible";
+g_outerCanvas.style.visibility = "visible";
+
 
 // ---- HELPER FUNCTIONS ----
 function loadImage(src, callback) {
@@ -44,7 +58,6 @@ addEventListener("keydown", function (e) {
 
 addEventListener("keyup", function (e) {
     delete g_keysDown[e.code];
-    
 }, false);
 
 
@@ -65,8 +78,11 @@ function invokeTick() {
 
 // ---- GAME OBJECT MANAGEMENT ----
 const g_gameObjects = [];
+const g_outerObjects = [];
+
 let g_player = new Player();
 g_gameObjects.push(g_player);
+
 
 function spawnEnemies(rows, cols, spacingX, spacingY) {
     const startX = 20;
@@ -90,6 +106,29 @@ g_gameObjects.push(g_enemy2);
 
 
 // ---- GAME LOOP ----
+function performStart(objectList) {
+    for (const obj of objectList) {
+        if (!obj.didStart) {
+            obj.start();
+            obj.didStart = true;
+        }
+    }
+}
+function performUpdate(objectList, dt) {
+    for (const obj of objectList) {
+        if (obj.isActive) {
+            obj.update(dt);
+        }
+    }
+}
+function performRender(objectList, ctx) {
+    for (const obj of objectList) {
+        if (obj.isActive) {
+            obj.render(ctx);
+        }
+    }
+}
+
 let g_lastTime = performance.now();
 
 function main(timestamp) {
@@ -97,28 +136,19 @@ function main(timestamp) {
     g_lastTime = timestamp;
 
     // 1) Start for uninitialized objects
-    for (const obj of g_gameObjects) {
-        if (!obj.didStart) {
-            obj.start();
-            obj.didStart = true;
-        }
-    }
+    performStart(g_gameObjects);
+    performStart(g_outerObjects);
 
     // 2) Update
-    for (const obj of g_gameObjects) {
-        if (obj.isActive) {
-            obj.update(dt);
-        }
-    }
+    performUpdate(g_gameObjects, dt);
+    performUpdate(g_outerObjects, dt);
 
     // 3) Render
     g_ctx.fillStyle = "#FFFFFF";
     g_ctx.fillRect(0, 0, g_canvas.width, g_canvas.height);
-    for (const obj of g_gameObjects) {
-        if (obj.isActive) {
-            obj.render(g_ctx);
-        }
-    }
+    g_outerCtx.clearRect(0, 0, g_outerCanvas.width, g_outerCanvas.height);
+    performRender(g_gameObjects, g_ctx);
+    performRender(g_outerObjects, g_outerCtx);
 
     requestAnimationFrame(main);
 }
@@ -133,10 +163,11 @@ let LORAX =
 
 let newLorax = new lorax(LORAX[0]);
 console.log(newLorax);
-g_gameObjects.push(newLorax);
+g_outerObjects.push(newLorax);
 
 function waitForGOInit() {
-    let ready = g_gameObjects.every(go => go.isInitialized);
+    let ready = g_gameObjects.every(go => go.isInitialized) 
+                && g_outerObjects.every(go => go.isInitialized);
     if (!ready) {
         requestAnimationFrame(waitForGOInit);
     } else {

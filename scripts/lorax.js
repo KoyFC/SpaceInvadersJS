@@ -2,7 +2,7 @@ class lorax extends GameObject {
     constructor(data) {
         super(0, 0, 1);
         
-        this.scale = 1;
+        this.scale = 6;
         this.width = 0;
         this.height = 0;
         this.idleAnimation = null;
@@ -12,7 +12,7 @@ class lorax extends GameObject {
         loadImage(data.idle.src, (img) => {
             this.idleAnimation = new SpriteSheet(img, data.idle.frames, data.idle.fps);
             this.width = (img.width / data.idle.frames) * this.scale;
-            this.height = img.height;
+            this.height = img.height * this.scale;
             this.imagesReady++;
             CheckAllImagesReady();
         });
@@ -26,13 +26,18 @@ class lorax extends GameObject {
 
     }
 
-    start() { 
-        this.x = 0;
-        this.y = INTERNAL_HEIGHT - this.height;
+    updatePosition() {
+        this.x = (g_outerCanvas.width - this.width) / 10;
+        this.y = g_outerCanvas.height - this.height;
+    }
+
+    start() {
+        this.updatePosition();
     }
 
     update(dt) {
         if (!this.isInitialized || !this.isActive) return;
+        this.updatePosition();
         this.currentAnimation.update(dt);
     }
 
@@ -40,5 +45,4 @@ class lorax extends GameObject {
         if (!this.isInitialized || !this.isActive) return;
         this.currentAnimation.render(ctx, this.x, this.y, this.scale);
     }
-
 }

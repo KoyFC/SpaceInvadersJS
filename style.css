@@ -18,6 +18,13 @@ body {
     background-size: cover;
 }
 
+#canvasContainer {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
 canvas {
     image-rendering: pixelated;
     width: 100%;
@@ -26,4 +33,12 @@ canvas {
     max-height: 100vh;
     box-shadow: 0 0 20px black;
     visibility: hidden;
+}
+
+#outerCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: -1;
 }
