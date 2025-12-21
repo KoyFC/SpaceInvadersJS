@@ -28,7 +28,7 @@ class lorax extends GameObject {
 
     start() { 
         this.x = 0;
-        this.y = g_internalCanvas.height - this.height;
+        this.y = INTERNAL_HEIGHT - this.height;
     }
 
     update(dt) {

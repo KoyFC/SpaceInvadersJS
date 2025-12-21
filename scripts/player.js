@@ -31,8 +31,8 @@ class Player extends GameObject {
             this.width = img.width * scale;
             this.height = img.height * scale;
 
-            this.x = (g_internalCanvas.width - this.width) / 2;
-            this.y = g_internalCanvas.height - this.height - 20;
+            this.x = (INTERNAL_WIDTH - this.width) / 2;
+            this.y = INTERNAL_HEIGHT - this.height - 20;
 
             this.isInitialized = true;
             this.images.push(img);
@@ -89,7 +89,7 @@ class Player extends GameObject {
 
         const previousX = this.x;
         this.x += this.speed * speedDirection * dt;
-        this.x = clamp(this.x, 0, g_internalCanvas.width - this.width);
+        this.x = clamp(this.x, 0, INTERNAL_WIDTH - this.width);
 
         this.previousFrameMoving = this.isMoving;
         // this.isMoving = speedDirection != 0;
