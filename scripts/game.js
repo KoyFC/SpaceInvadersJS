@@ -5,7 +5,6 @@ const INTERNAL_HEIGHT = 256;
 var g_canvas = document.getElementById("gameCanvas");
 g_canvas.width = INTERNAL_WIDTH;
 g_canvas.height = INTERNAL_HEIGHT;
-// g_canvas.style.position = "absolute";
 document.body.appendChild(g_canvas);
 
 var g_ctx = g_canvas.getContext("2d");
@@ -25,6 +24,7 @@ function resizeCanvas() {
 
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
+g_canvas.style.visibility = "visible";
 
 // ---- HELPER FUNCTIONS ----
 function loadImage(src, callback) {
