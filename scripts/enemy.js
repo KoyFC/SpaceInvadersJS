@@ -66,7 +66,7 @@ class Enemy extends GameObject{
 		if(!this.isInitialized || !this.isActive) return;
         ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
 
-        if (DEBUG_MODE && g_bottomEnemies.includes(this)) {
+        if (DEBUG_MODE && g_army.bottomEnemies.includes(this)) {
             ctx.strokeStyle = "red";
             ctx.lineWidth = 1;
             ctx.strokeRect(this.x, this.y, this.width, this.height);
@@ -83,7 +83,7 @@ class Enemy extends GameObject{
         if (this.isPopping) return;
         
         this.isPopping = true;
-        g_enemyCount--;
+        g_army.enemyCount--;
         this.image = this.popImage;
 
         setTimeout(() => {
@@ -91,7 +91,7 @@ class Enemy extends GameObject{
             unregisterTicker(this);
         }, 250);
 
-        // console.log("Enemy popped! Remaining enemies: " + g_enemyCount);
+        // console.log("Enemy popped! Remaining enemies: " + g_army.enemyCount);
     }
 
     onTick() {

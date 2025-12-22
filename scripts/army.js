@@ -1,0 +1,103 @@
+class Army extends GameObject {
+    constructor(rows, cols, spacingX, spacingY) 
+    {
+        super(0, 0, 0);
+
+        this.bottomEnemies = [];
+        this.enemyCount = this.spawnEnemies(rows, cols, spacingX, spacingY);
+
+        this.enemyProjectiles = [];
+        this.maxEnemyProjectiles = 1;
+        
+        this.isInitialized = true;
+    }
+
+    spawnEnemies(rows, cols, spacingX, spacingY) {
+        const startX = 20;
+        const startY = 20;
+
+        for (let row = 0; row < rows; row++) {
+            let color = Color.RED;
+            if (row == 0) {
+                color = Color.GREEN;
+            } else if (row <= 2) {
+                color = Color.BLUE;
+            }
+
+            for (let col = 0; col < cols; col++) {
+                let enemy = new Enemy(color, startX + col * spacingX, startY + row * spacingY);
+                g_gameObjects.push(enemy);
+
+                if (row == rows - 1) {
+                    this.bottomEnemies.push(enemy);
+                }
+            }
+        }
+
+        return rows * cols;
+    }
+
+    updateBottomEnemies() {
+        for (const enemy of this.bottomEnemies) {
+            if (enemy.isActive && !enemy.isPopping) continue;
+            // Try to find the lowest enemy in the same column
+            let column = enemy.x;
+            let newBottomEnemy = null;
+
+            for (const obj of g_gameObjects) {
+                if (obj instanceof Enemy && obj.isActive && !obj.isPopping && obj.x == column) {
+                    if (newBottomEnemy == null || obj.y > newBottomEnemy.y) {
+                        newBottomEnemy = obj;
+                    }
+                }
+            }
+            if (newBottomEnemy) {
+                this.bottomEnemies[this.bottomEnemies.indexOf(enemy)] = newBottomEnemy;
+            }
+        }
+
+        // Remove inactive enemies
+        for (let i = this.bottomEnemies.length - 1; i >= 0; i--) {
+            if (!this.bottomEnemies[i].isActive || this.bottomEnemies[i].isPopping) {
+                this.bottomEnemies.splice(i, 1);
+            }
+        }
+    }
+
+    tryFireEnemyProjectile() {
+        if (this.bottomEnemies.length == 0) return;
+
+        let activeCount = 0;
+        for (const proj of this.enemyProjectiles) {
+            if (proj.isActive) activeCount++;
+        }
+        if (activeCount >= this.maxEnemyProjectiles) return;
+
+        // Randomly select a bottom enemy to fire
+        const index = Math.floor(Math.random() * this.bottomEnemies.length);
+        const enemy = this.bottomEnemies[index];
+
+        // Get first inactive projectile or create a new one
+        let projectile = null;
+        for (const proj of this.enemyProjectiles) {
+            if (!proj.isActive) {
+                projectile = proj;
+                break;
+            }
+        }
+        if (!projectile) {
+            projectile = new EnemyProjectile(-100, -100);
+            g_gameObjects.push(projectile);
+            this.enemyProjectiles.push(projectile);
+        }
+
+        enemy.fireProjectile(projectile);
+    }
+
+    update(dt) 
+	{
+		if(!this.isInitialized || !this.isActive) return;
+        this.updateBottomEnemies();
+        this.tryFireEnemyProjectile();
+	}
+}

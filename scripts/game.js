@@ -85,97 +85,14 @@ const g_outerObjects = [];
 let g_player = new Player();
 g_gameObjects.push(g_player);
 
-const g_bottomEnemies = [];
-function spawnEnemies(rows, cols, spacingX, spacingY) {
-    const startX = 20;
-    const startY = 20;
-
-    for (let row = 0; row < rows; row++) {
-        let color = Color.RED;
-        if (row == 0) {
-            color = Color.GREEN;
-        } else if (row <= 2) {
-            color = Color.BLUE;
-        }
-
-        for (let col = 0; col < cols; col++) {
-            let enemy = new Enemy(color, startX + col * spacingX, startY + row * spacingY);
-            g_gameObjects.push(enemy);
-
-            if (row == rows - 1) {
-                g_bottomEnemies.push(enemy);
-            }
-        }
-    }
-}
-
-spawnEnemies(5, 12, 16, 16);
-let g_enemyCount = g_gameObjects.filter(obj => obj instanceof Enemy).length;
+let g_army = new Army(5, 12, 16, 16);
+g_gameObjects.push(g_army);
 
 const g_playerProjectile = new PlayerProjectile(-100, -100);
 g_playerProjectile.isActive = false;
 
-const g_enemyProjectiles = [];
-let g_maxEnemyProjectiles = 1;
 
 // ---- GAME LOOP ----
-function updateBottomEnemies() {
-    for (const enemy of g_bottomEnemies) {
-        if (enemy.isActive && !enemy.isPopping) continue;
-        // Try to find the lowest enemy in the same column
-        let column = enemy.x;
-        let newBottomEnemy = null;
-
-        for (const obj of g_gameObjects) {
-            if (obj instanceof Enemy && obj.isActive && !obj.isPopping && obj.x == column) {
-                if (newBottomEnemy == null || obj.y > newBottomEnemy.y) {
-                    newBottomEnemy = obj;
-                }
-            }
-        }
-        if (newBottomEnemy) {
-            g_bottomEnemies[g_bottomEnemies.indexOf(enemy)] = newBottomEnemy;
-        }
-    }
-
-    // Remove inactive enemies
-    for (let i = g_bottomEnemies.length - 1; i >= 0; i--) {
-        if (!g_bottomEnemies[i].isActive || g_bottomEnemies[i].isPopping) {
-            g_bottomEnemies.splice(i, 1);
-        }
-    }
-}
-
-function tryFireEnemyProjectile() {
-    if (g_bottomEnemies.length == 0) return;
-
-    let activeCount = 0;
-    for (const proj of g_enemyProjectiles) {
-        if (proj.isActive) activeCount++;
-    }
-    if (activeCount >= g_maxEnemyProjectiles) return;
-
-    // Randomly select a bottom enemy to fire
-    const index = Math.floor(Math.random() * g_bottomEnemies.length);
-    const enemy = g_bottomEnemies[index];
-
-    // Get first inactive projectile or create a new one
-    let projectile = null;
-    for (const proj of g_enemyProjectiles) {
-        if (!proj.isActive) {
-            projectile = proj;
-            break;
-        }
-    }
-    if (!projectile) {
-        projectile = new EnemyProjectile(-100, -100);
-        g_gameObjects.push(projectile);
-        g_enemyProjectiles.push(projectile);
-    }
-
-    enemy.fireProjectile(projectile);
-}
-
 let g_lastTime = performance.now();
 
 function main(timestamp) {
@@ -189,8 +106,6 @@ function main(timestamp) {
     // 2) Update
     performUpdate(g_gameObjects, dt);
     performUpdate(g_outerObjects, dt);
-    updateBottomEnemies();
-    tryFireEnemyProjectile();
 
     // 3) Render
     g_ctx.fillStyle = "#FFFFFF";
