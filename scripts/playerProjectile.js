@@ -6,10 +6,19 @@ class PlayerProjectile extends BaseProjectile {
     }
 
     onUpdate(dt) {
-        for (let obj of g_gameObjects) {
-            if (obj instanceof Enemy && obj.isActive && !obj.isPopping && checkCollision(this, obj)) {
+        const enemies = g_gameObjects.filter(obj => obj instanceof Enemy);
+        for (const enemy of enemies) {
+            if (enemy.isActive && !enemy.isPopping && checkCollision(this, enemy)) {
                 this.isActive = false;
-                obj.pop();
+                enemy.pop();
+                break;
+            }
+        }
+
+        for (const projectile of g_army.enemyProjectiles) {
+            if (projectile.isActive && checkCollision(this, projectile)) {
+                this.isActive = false;
+                projectile.isActive = false;
                 break;
             }
         }
