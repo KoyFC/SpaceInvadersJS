@@ -1,42 +1,7 @@
-class EnemyProjectile extends GameObject {
+class EnemyProjectile extends BaseProjectile {
     constructor(x, y, z = 0) 
 	{
-        super(x, y, z);
-        this.isActive = true;
+        super("images/Dart.png", x, y, z);
         this.speed = -300;
-
-        this.image = null;
-
-        loadImage("images/Dart.png", (img) => {
-            const scale = 1;
-            this.image = img;
-            this.width = img.width * scale;
-            this.height = img.height * scale;
-            this.isInitialized = true;
-        });
-
-        g_gameObjects.push(this);
     }
-
-    start() 
-	{ 
-        this.didStart = true;
-	}
-
-    update(dt) 
-	{
-		if(!this.isInitialized || !this.isActive) return;
-
-        this.y = this.y - this.speed * dt;
-        
-        if (this.y + this.height < 0) {
-            this.isActive = false;
-        }
-	}
-
-    render(ctx) 
-	{ 
-		if(!this.isInitialized || !this.isActive) return;
-        ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
-	}
 }
