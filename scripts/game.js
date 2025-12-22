@@ -98,7 +98,7 @@ function spawnEnemies(rows, cols, spacingX, spacingY) {
 spawnEnemies(5, 12, 16, 16);
 let g_enemyCount = g_gameObjects.filter(obj => obj instanceof Enemy).length;
 
-let g_projectile = null;
+let g_playerProjectile = null;
 
 
 // ---- GAME LOOP ----

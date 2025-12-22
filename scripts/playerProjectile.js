@@ -1,4 +1,4 @@
-class Projectile extends GameObject {
+class PlayerProjectile extends GameObject {
     constructor(x, y, z = 0) 
 	{
         super(x, y, z);
