@@ -4,7 +4,11 @@ class Army extends GameObject {
         super(0, 0, 0);
 
         this.bottomEnemies = [];
-        this.enemyCount = this.spawnEnemies(rows, cols, spacingX, spacingY);
+        this.leftBorderEnemies = [];
+        this.rightBorderEnemies = [];
+
+        this.spawnEnemies(rows, cols, spacingX, spacingY);
+        this.enemyCount = rows * cols;
 
         this.enemyProjectiles = [];
         this.maxEnemyProjectiles = 1;
@@ -31,10 +35,13 @@ class Army extends GameObject {
                 if (row == rows - 1) {
                     this.bottomEnemies.push(enemy);
                 }
+                if (col == 0) {
+                    this.leftBorderEnemies.push(enemy);
+                } else if (col == cols - 1) {
+                    this.rightBorderEnemies.push(enemy);
+                }
             }
         }
-
-        return rows * cols;
     }
 
     updateBottomEnemies() {
@@ -60,6 +67,34 @@ class Army extends GameObject {
         for (let i = this.bottomEnemies.length - 1; i >= 0; i--) {
             if (!this.bottomEnemies[i].isActive || this.bottomEnemies[i].isPopping) {
                 this.bottomEnemies.splice(i, 1);
+            }
+        }
+    }
+
+    updateBorderEnemies() {
+        this.leftBorderEnemies = [];
+        this.rightBorderEnemies = [];
+        let leftmostX = Infinity;
+        let rightmostX = -Infinity;
+
+        for (const obj of g_gameObjects) {
+            if (obj instanceof Enemy && obj.isActive && !obj.isPopping) {
+                if (obj.x < leftmostX) {
+                    leftmostX = obj.x;
+                }
+                if (obj.x > rightmostX) {
+                    rightmostX = obj.x;
+                }
+            }
+        }
+        for (const obj of g_gameObjects) {
+            if (obj instanceof Enemy && obj.isActive && !obj.isPopping) {
+                if (obj.x == leftmostX) {
+                    this.leftBorderEnemies.push(obj);
+                }
+                if (obj.x == rightmostX) {
+                    this.rightBorderEnemies.push(obj);
+                }
             }
         }
     }
@@ -98,6 +133,7 @@ class Army extends GameObject {
 	{
 		if(!this.isInitialized || !this.isActive) return;
         this.updateBottomEnemies();
+        this.updateBorderEnemies();
         this.tryFireEnemyProjectile();
 	}
 }

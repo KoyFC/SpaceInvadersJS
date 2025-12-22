@@ -71,6 +71,16 @@ class Enemy extends GameObject{
             ctx.lineWidth = 1;
             ctx.strokeRect(this.x, this.y, this.width, this.height);
         }
+        if (DEBUG_MODE && g_army.leftBorderEnemies.includes(this)) {
+            ctx.strokeStyle = "blue";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(this.x, this.y, this.width, this.height);
+        }
+        if (DEBUG_MODE && g_army.rightBorderEnemies.includes(this)) {
+            ctx.strokeStyle = "green";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(this.x, this.y, this.width, this.height);
+        }
 	}
 
     fireProjectile(projectile) {
