@@ -4,4 +4,14 @@ class PlayerProjectile extends BaseProjectile {
         super("images/Dart.png", x, y, z);
         this.speed = 300;
     }
+
+    onUpdate(dt) {
+        for (let obj of g_gameObjects) {
+            if (obj instanceof Enemy && obj.isActive && checkCollision(this, obj)) {
+                this.isActive = false;
+                obj.isActive = false;
+                break;
+            }
+        }
+    }
 }

@@ -40,14 +40,6 @@ g_canvas.style.visibility = "visible";
 g_outerCanvas.style.visibility = "visible";
 
 
-// ---- HELPER FUNCTIONS ----
-function loadImage(src, callback) {
-    const img = new Image();
-    img.onload = () => callback(img);
-    img.src = src;
-}
-
-
 // ---- INPUT HANDLING ----
 let g_keysDown = {};
 
@@ -109,29 +101,6 @@ let g_playerProjectile = null;
 
 
 // ---- GAME LOOP ----
-function performStart(objectList) {
-    for (const obj of objectList) {
-        if (!obj.didStart) {
-            obj.start();
-            obj.didStart = true;
-        }
-    }
-}
-function performUpdate(objectList, dt) {
-    for (const obj of objectList) {
-        if (obj.isActive) {
-            obj.update(dt);
-        }
-    }
-}
-function performRender(objectList, ctx) {
-    for (const obj of objectList) {
-        if (obj.isActive) {
-            obj.render(ctx);
-        }
-    }
-}
-
 let g_lastTime = performance.now();
 
 function main(timestamp) {
@@ -139,7 +108,7 @@ function main(timestamp) {
     g_lastTime = timestamp;
 
     // 1) Start for uninitialized objects
-    performStart(g_gameObjects);
+    performStart(g_gameObjects); // These functions are in helper.js
     performStart(g_outerObjects);
 
     // 2) Update

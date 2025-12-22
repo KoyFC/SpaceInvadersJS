@@ -23,6 +23,11 @@ class BaseProjectile extends GameObject {
         this.didStart = true;
 	}
 
+    /**
+     * @WARNING Don't override this method directly!
+     * This method handles the base logic of the projectile.
+     * If you need to add custom behavior, override onUpdate(dt) instead.
+     */
     update(dt) 
 	{
 		if(!this.isInitialized || !this.isActive) return;
@@ -32,7 +37,11 @@ class BaseProjectile extends GameObject {
         if (this.y + this.height < 0 || this.y > INTERNAL_HEIGHT) {
             this.isActive = false;
         }
+
+        this.onUpdate(dt);
 	}
+
+    onUpdate(dt) {}
 
     render(ctx) 
 	{ 
