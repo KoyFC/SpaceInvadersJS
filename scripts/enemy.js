@@ -13,11 +13,14 @@ const Color = Object.freeze({
     }
 });
 
+const popSprite = "images/popDark.png";
+
 class Enemy extends GameObject{
     constructor(color, x = 0, y = 0) 
 	{
         super(x, y, 2);
         this.isActive = true;
+        this.isPopping = false;
 
 		this.isInitialized = false;
 
@@ -41,6 +44,10 @@ class Enemy extends GameObject{
             this.images.push(img);
         });
 
+        loadImage(popSprite, (img) => {
+            this.popImage = img;
+        });
+
         registerTicker(this);
     }
 
@@ -60,7 +67,24 @@ class Enemy extends GameObject{
         ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
 	}
 
+    pop() {
+        if (this.isPopping) return;
+        
+        this.isPopping = true;
+        g_enemyCount--;
+        this.image = this.popImage;
+
+        setTimeout(() => {
+            this.isActive = false;
+            unregisterTicker(this);
+        }, 250);
+
+        // console.log("Enemy popped! Remaining enemies: " + g_enemyCount);
+    }
+
     onTick() {
+        if (this.isPopping) return;
+        
         this.currentIndex = (this.currentIndex + 1) % 2;
         this.image = this.images[this.currentIndex];
     }

@@ -61,6 +61,13 @@ function registerTicker(ticker) {
     g_tickers.push(ticker);
 }
 
+function unregisterTicker(ticker) {
+    const index = g_tickers.indexOf(ticker);
+    if (index > -1) {
+        g_tickers.splice(index, 1);
+    }
+}
+
 function invokeTick() {
     for (const ticker of g_tickers) {
         ticker.onTick();

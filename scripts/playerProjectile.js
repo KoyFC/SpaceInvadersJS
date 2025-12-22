@@ -7,9 +7,9 @@ class PlayerProjectile extends BaseProjectile {
 
     onUpdate(dt) {
         for (let obj of g_gameObjects) {
-            if (obj instanceof Enemy && obj.isActive && checkCollision(this, obj)) {
+            if (obj instanceof Enemy && obj.isActive && !obj.isPopping && checkCollision(this, obj)) {
                 this.isActive = false;
-                obj.isActive = false;
+                obj.pop();
                 break;
             }
         }
