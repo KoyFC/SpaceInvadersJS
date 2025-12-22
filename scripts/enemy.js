@@ -1,19 +1,22 @@
 const Color = Object.freeze({
     RED: {
         sprite1: "images/redBloon.png",
-        sprite2: "images/redBloon2.png"
+        sprite2: "images/redBloon2.png",
+        scoreValue: 10
     },
     BLUE: {
         sprite1: "images/blueBloon.png",
-        sprite2: "images/blueBloon2.png"
+        sprite2: "images/blueBloon2.png",
+        scoreValue: 20
     },
     GREEN: {
         sprite1: "images/greenBloon.png",
-        sprite2: "images/greenBloon2.png"
+        sprite2: "images/greenBloon2.png",
+        scoreValue: 30
     }
 });
 
-const popSprite = "images/popDark.png";
+const popSprite = "images/popBright.png";
 
 class Enemy extends GameObject{
     constructor(color, x, y, column = -1) 
@@ -23,6 +26,7 @@ class Enemy extends GameObject{
         this.isPopping = false;
         this.column = column;
 
+        this.color = color;
 		this.isInitialized = false;
 
         this.image = null;
@@ -97,6 +101,13 @@ class Enemy extends GameObject{
         g_army.enemyCount--;
         this.image = this.popImage;
 
+        // Add score to player depending on enemy color
+        if (this.color && typeof this.color.scoreValue === 'number') {
+            if (typeof g_player !== 'undefined' && g_player) {
+                g_player.score += this.color.scoreValue;
+                console.log("Player scored " + this.color.scoreValue + ", total: " + g_player.score);
+            }
+        }
         updateTickingMultiplier();
 
         setTimeout(() => {

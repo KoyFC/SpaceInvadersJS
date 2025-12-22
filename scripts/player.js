@@ -16,6 +16,8 @@ class Player extends GameObject {
         this.images = [];
         this.currentIndex = 0;
 
+        this.score = 0;
+
         loadImage("images/monkey2.png", (img) => {
             this.isInitialized = true;
             this.images.push(img);
@@ -34,7 +36,7 @@ class Player extends GameObject {
             this.height = img.height * scale;
 
             this.x = (INTERNAL_WIDTH - this.width) / 2;
-            this.y = INTERNAL_HEIGHT - this.height - 20;
+            this.y = INTERNAL_HEIGHT - this.height - 22;
 
             this.isInitialized = true;
             this.images.push(img);

@@ -21,6 +21,10 @@ document.body.appendChild(g_outerCanvas);
 const g_outerCtx = g_outerCanvas.getContext("2d");
 g_outerCtx.imageSmoothingEnabled = false;
 
+const g_bgPatternImage = new Image();
+g_bgPatternImage.src = "images/bgPattern.png";
+let g_bgPattern = null;
+
 function resizeCanvas() {
     const availableWidth  = window.innerWidth  * 0.9;
     const availableHeight = window.innerHeight * 0.9;
@@ -132,10 +136,38 @@ function main(timestamp) {
     }
 
     // 3) Render
-    g_ctx.fillStyle = "#FFFFFF";
+    g_ctx.fillStyle = g_ctx.createPattern(g_bgPatternImage, 'repeat');
     g_ctx.fillRect(0, 0, g_canvas.width, g_canvas.height);
     g_outerCtx.clearRect(0, 0, g_outerCanvas.width, g_outerCanvas.height);
     performRender(g_gameObjects, g_ctx);
+
+    // 4) HUD 
+    const HUD_HEIGHT = 22;
+    const hudY = INTERNAL_HEIGHT - HUD_HEIGHT;
+
+    // background
+    g_ctx.fillStyle = "#3c694bff";
+    g_ctx.fillRect(0, hudY, INTERNAL_WIDTH, HUD_HEIGHT);
+    // top border line
+    g_ctx.strokeStyle = "#000000ff";
+    g_ctx.lineWidth = 1;
+    g_ctx.strokeRect(0, hudY, INTERNAL_WIDTH, HUD_HEIGHT);
+
+    if (typeof g_player !== 'undefined' && g_player) {
+        g_ctx.fillStyle = "#FFFFFF";
+        g_ctx.font = "11px Consolas, monospace";
+        g_ctx.textBaseline = "middle";
+
+        const textY = hudY + HUD_HEIGHT / 2;
+
+        g_ctx.textAlign = "left";
+        g_ctx.fillText("SCORE: " + g_player.score, 6, textY);
+
+        // TODO: Add heart sprites for lives
+        g_ctx.textAlign = "right";
+        g_ctx.fillText("MONKHITS: " + g_player.score, INTERNAL_WIDTH - 6, textY);
+    }
+
     performRender(g_outerObjects, g_outerCtx);
 
     requestAnimationFrame(main);
