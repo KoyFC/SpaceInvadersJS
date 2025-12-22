@@ -39,7 +39,7 @@ class Army extends GameObject {
             }
 
             for (let col = 0; col < cols; col++) {
-                let enemy = new Enemy(color, startX + col * spacingX, startY + row * spacingY);
+                let enemy = new Enemy(color, startX + col * spacingX, startY + row * spacingY, col);
                 g_gameObjects.push(enemy);
 
                 if (row == rows - 1) {
@@ -58,11 +58,11 @@ class Army extends GameObject {
         for (const enemy of this.bottomEnemies) {
             if (enemy.isActive && !enemy.isPopping) continue;
             // Try to find the lowest enemy in the same column
-            let column = enemy.x;
+            let column = enemy.column;
             let newBottomEnemy = null;
 
             for (const obj of g_gameObjects) {
-                if (obj instanceof Enemy && obj.isActive && !obj.isPopping && obj.x == column) {
+                if (obj instanceof Enemy && obj.isActive && !obj.isPopping && obj.column == column) {
                     if (newBottomEnemy == null || obj.y > newBottomEnemy.y) {
                         newBottomEnemy = obj;
                     }

@@ -16,11 +16,12 @@ const Color = Object.freeze({
 const popSprite = "images/popDark.png";
 
 class Enemy extends GameObject{
-    constructor(color, x = 0, y = 0) 
+    constructor(color, x, y, column = -1) 
 	{
         super(x, y, 2);
         this.isActive = true;
         this.isPopping = false;
+        this.column = column;
 
 		this.isInitialized = false;
 
