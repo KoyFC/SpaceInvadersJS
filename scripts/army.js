@@ -15,7 +15,8 @@ class Army extends GameObject {
         this.rightBorderEnemies = [];
 
         this.spawnEnemies(rows, cols, spacingX, spacingY);
-        this.enemyCount = rows * cols;
+        this.maxEnemies = rows * cols;
+        this.enemyCount = this.maxEnemies;
 
         this.enemyProjectiles = [];
         this.maxEnemyProjectiles = 1;

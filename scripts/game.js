@@ -43,19 +43,19 @@ g_canvas.style.visibility = "visible";
 g_outerCanvas.style.visibility = "visible";
 
 let g_isOnFocus = true;
-let g_tickerInterval = null;
+let g_tickerTimeout = null;
 
 window.onfocus = function() { 
     g_isOnFocus = true;
-    if (!g_tickerInterval) {
-        g_tickerInterval = setInterval(invokeTick, TICK_INTERVAL);
+    if (!g_tickerTimeout) {
+        g_tickerTimeout = setTimeout(invokeTick, TICK_INTERVAL);
     }
 }
 window.onblur = function() { 
     g_isOnFocus = false;
-    if (g_tickerInterval) {
-        clearInterval(g_tickerInterval);
-        g_tickerInterval = null;
+    if (g_tickerTimeout) {
+        clearTimeout(g_tickerTimeout);
+        g_tickerTimeout = null;
     }
 }
 
@@ -74,7 +74,13 @@ addEventListener("keyup", function (e) {
 
 // ---- TICK MANAGEMENT ----
 const TICK_INTERVAL = 1000;
+let g_tickMultiplier = 1;
 const g_tickers = [];
+
+function updateTickingMultiplier() {
+    g_tickMultiplier = Math.max(0.1, g_army.enemyCount / g_army.maxEnemies);
+    console.log("Tick Multiplier updated to: " + g_tickMultiplier);
+}
 
 function registerTicker(ticker) {
     g_tickers.push(ticker);
@@ -91,6 +97,8 @@ function invokeTick() {
     for (const ticker of g_tickers) {
         ticker.onTick();
     }
+
+    g_tickerTimeout = setTimeout(invokeTick, TICK_INTERVAL * g_tickMultiplier);
 }
 
 
@@ -158,8 +166,8 @@ function waitForGOInit() {
 }
 
 waitForGOInit();
-if (!g_tickerInterval) {
-    g_tickerInterval = setInterval(invokeTick, TICK_INTERVAL);
+if (!g_tickerTimeout) {
+    g_tickerTimeout = setTimeout(invokeTick, TICK_INTERVAL * g_tickMultiplier);
 }
 
 // requestAnimationFrame(main);

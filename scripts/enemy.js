@@ -96,6 +96,8 @@ class Enemy extends GameObject{
         g_army.enemyCount--;
         this.image = this.popImage;
 
+        updateTickingMultiplier();
+
         setTimeout(() => {
             this.isActive = false;
             unregisterTicker(this);
