@@ -102,11 +102,12 @@ class Player extends GameObject {
 
     fireProjectile() 
     {
-        if (g_playerProjectile && g_playerProjectile.isActive) return;
+        if (g_playerProjectile.isActive) return;
         
-        console.log("Player fired projectile");
-        let projectile = new PlayerProjectile(this.x + this.width / 2 - 4, this.y);
-        g_playerProjectile = projectile;
+        // console.log("Player fired projectile");
+        g_playerProjectile.isActive = true;
+        g_playerProjectile.x = this.x + this.width / 2;
+        g_playerProjectile.y = this.y;
     }
 
     onTick() 

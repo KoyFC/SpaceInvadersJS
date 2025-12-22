@@ -8,7 +8,7 @@ class BaseProjectile extends GameObject {
         this.image = null;
 
         loadImage(imgPath, (img) => {
-            const scale = 1;
+            const scale = 1.2;
             this.image = img;
             this.width = img.width * scale;
             this.height = img.height * scale;
