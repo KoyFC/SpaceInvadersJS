@@ -71,7 +71,13 @@ class Player extends GameObject {
 	{ 
 		if(!this.isInitialized || !this.isActive) return;
         
-        ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
+        ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+
+        if (DEBUG_MODE) {
+            ctx.strokeStyle = "lime";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(this.x, this.y, this.width, this.height);
+        }
 	}
 
     handleMovement(dt) {

@@ -47,5 +47,11 @@ class BaseProjectile extends GameObject {
 	{ 
 		if(!this.isInitialized || !this.isActive) return;
         ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+
+        if (DEBUG_MODE) {
+            ctx.strokeStyle = "orange";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(this.x, this.y, this.width, this.height);
+        }
 	}
 }
