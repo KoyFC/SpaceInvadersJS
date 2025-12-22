@@ -42,6 +42,22 @@ resizeCanvas();
 g_canvas.style.visibility = "visible";
 g_outerCanvas.style.visibility = "visible";
 
+let g_isOnFocus = true;
+let g_tickerInterval = null;
+
+window.onfocus = function() { 
+    g_isOnFocus = true;
+    if (!g_tickerInterval) {
+        g_tickerInterval = setInterval(invokeTick, TICK_INTERVAL);
+    }
+}
+window.onblur = function() { 
+    g_isOnFocus = false;
+    if (g_tickerInterval) {
+        clearInterval(g_tickerInterval);
+        g_tickerInterval = null;
+    }
+}
 
 // ---- INPUT HANDLING ----
 let g_keysDown = {};
@@ -104,8 +120,10 @@ function main(timestamp) {
     performStart(g_outerObjects);
 
     // 2) Update
-    performUpdate(g_gameObjects, dt);
-    performUpdate(g_outerObjects, dt);
+    if (g_isOnFocus) {
+        performUpdate(g_gameObjects, dt);
+        performUpdate(g_outerObjects, dt);
+    }
 
     // 3) Render
     g_ctx.fillStyle = "#FFFFFF";
@@ -140,6 +158,8 @@ function waitForGOInit() {
 }
 
 waitForGOInit();
-setInterval(invokeTick, TICK_INTERVAL);
+if (!g_tickerInterval) {
+    g_tickerInterval = setInterval(invokeTick, TICK_INTERVAL);
+}
 
 // requestAnimationFrame(main);

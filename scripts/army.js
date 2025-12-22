@@ -1,7 +1,14 @@
+const Direction = {
+    LEFT: -1,
+    RIGHT: 1
+}
+
 class Army extends GameObject {
     constructor(rows, cols, spacingX, spacingY) 
     {
         super(0, 0, 0);
+        this.direction = Direction.RIGHT;
+        this.displacement = { x: 4, y: 8 };
 
         this.bottomEnemies = [];
         this.leftBorderEnemies = [];
@@ -14,6 +21,8 @@ class Army extends GameObject {
         this.maxEnemyProjectiles = 1;
         
         this.isInitialized = true;
+
+        registerTicker(this);
     }
 
     spawnEnemies(rows, cols, spacingX, spacingY) {
@@ -136,4 +145,42 @@ class Army extends GameObject {
         this.updateBorderEnemies();
         this.tryFireEnemyProjectile();
 	}
+
+    onTick() {
+        let shouldChangeDirection = false;
+        const moveAmount = this.displacement.x * this.direction;
+
+        let list = (this.direction == Direction.RIGHT) ? this.rightBorderEnemies : this.leftBorderEnemies;
+        shouldChangeDirection = this.checkBorder(moveAmount, list);
+
+        if (shouldChangeDirection) {
+            this.reverseDirection();
+            this.moveAllEnemies(0, this.displacement.y);
+        } else {
+            this.moveAllEnemies(moveAmount, 0);
+        }
+    }
+
+    checkBorder(moveAmount, enemyList) {
+        for (const enemy of enemyList) {
+            const newX = enemy.x + moveAmount;
+            if (newX <= 0 || newX + enemy.width >= INTERNAL_WIDTH) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    moveAllEnemies(dx, dy) {
+        for (const obj of g_gameObjects) {
+            if (obj instanceof Enemy && obj.isActive && !obj.isPopping) {
+                obj.x += dx;
+                obj.y += dy;
+            }
+        }
+    }
+
+    reverseDirection() {
+        this.direction = (this.direction == Direction.RIGHT) ? Direction.LEFT : Direction.RIGHT;
+    }
 }
