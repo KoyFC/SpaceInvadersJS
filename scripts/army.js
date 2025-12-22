@@ -7,6 +7,8 @@ class Army extends GameObject {
     constructor(rows, cols, spacingX, spacingY) 
     {
         super(0, 0, 0);
+        g_gameObjects.push(this);
+
         this.direction = Direction.RIGHT;
         this.displacement = { x: 4, y: 8 };
 
@@ -173,10 +175,11 @@ class Army extends GameObject {
     }
 
     moveAllEnemies(dx, dy) {
-        for (const obj of g_gameObjects) {
-            if (obj instanceof Enemy && obj.isActive && !obj.isPopping) {
-                obj.x += dx;
-                obj.y += dy;
+        const enemies = g_gameObjects.filter(obj => obj instanceof Enemy);
+        for (const enemy of enemies) {
+            if (enemy.isActive && !enemy.isPopping) {
+                enemy.x += dx;
+                enemy.y += dy;
             }
         }
     }

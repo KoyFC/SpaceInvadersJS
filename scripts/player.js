@@ -2,6 +2,8 @@ class Player extends GameObject {
     constructor(x = 0, y = 0, z = 0) 
 	{
         super(x, y, z);
+        g_gameObjects.push(this);
+        
         this.speed = 150;
         this.width = 16;
         this.height = 8;
@@ -39,7 +41,6 @@ class Player extends GameObject {
         });
 
         setInterval(() => this.CycleImages(), 200);
-        registerTicker(this);
     }
 
     CycleImages() {
@@ -114,10 +115,5 @@ class Player extends GameObject {
         g_playerProjectile.isActive = true;
         g_playerProjectile.x = this.x + this.width / 2 - g_playerProjectile.width / 2;
         g_playerProjectile.y = this.y;
-    }
-
-    onTick() 
-    {
-        console.log("Player ticker ticked");
     }
 }

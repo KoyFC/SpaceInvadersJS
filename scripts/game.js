@@ -107,10 +107,8 @@ const g_gameObjects = [];
 const g_outerObjects = [];
 
 let g_player = new Player();
-g_gameObjects.push(g_player);
 
 let g_army = new Army(5, 12, 16, 16);
-g_gameObjects.push(g_army);
 
 const g_playerProjectile = new PlayerProjectile(-100, -100);
 g_playerProjectile.isActive = false;

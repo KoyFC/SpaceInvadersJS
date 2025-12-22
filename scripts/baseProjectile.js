@@ -2,6 +2,8 @@ class BaseProjectile extends GameObject {
     constructor(imgPath, x, y, z = 0) 
 	{
         super(x, y, z);
+        g_gameObjects.push(this);
+
         this.isActive = true;
         this.speed = 300;
 
@@ -14,8 +16,6 @@ class BaseProjectile extends GameObject {
             this.height = img.height * scale;
             this.isInitialized = true;
         });
-
-        g_gameObjects.push(this);
     }
 
     start() 
