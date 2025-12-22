@@ -7,7 +7,7 @@ class Projectile extends GameObject {
 
         this.image = null;
 
-        loadImage("images/blueBloon.png", (img) => {
+        loadImage("images/Dart.png", (img) => {
             const scale = 1;
             this.image = img;
             this.width = img.width * scale;
