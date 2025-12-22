@@ -64,7 +64,13 @@ class Enemy extends GameObject{
     render(ctx) 
 	{ 
 		if(!this.isInitialized || !this.isActive) return;
-        ctx.drawImage(this.image, this.x, this.y, this.width, this.height)
+        ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+
+        if (DEBUG_MODE && g_bottomEnemies.includes(this)) {
+            ctx.strokeStyle = "red";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(this.x, this.y, this.width, this.height);
+        }
 	}
 
     pop() {

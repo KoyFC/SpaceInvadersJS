@@ -1,3 +1,6 @@
+const DEBUG_MODE = true;
+
+// ---- INTERNAL RESOLUTION ----
 const INTERNAL_WIDTH = 224;
 const INTERNAL_HEIGHT = 256;
 
@@ -63,7 +66,7 @@ function registerTicker(ticker) {
 
 function unregisterTicker(ticker) {
     const index = g_tickers.indexOf(ticker);
-    if (index > -1) {
+    if (index >= 0) {
         g_tickers.splice(index, 1);
     }
 }
@@ -82,6 +85,7 @@ const g_outerObjects = [];
 let g_player = new Player();
 g_gameObjects.push(g_player);
 
+const g_bottomEnemies = [];
 function spawnEnemies(rows, cols, spacingX, spacingY) {
     const startX = 20;
     const startY = 20;
@@ -97,6 +101,10 @@ function spawnEnemies(rows, cols, spacingX, spacingY) {
         for (let col = 0; col < cols; col++) {
             let enemy = new Enemy(color, startX + col * spacingX, startY + row * spacingY);
             g_gameObjects.push(enemy);
+
+            if (row == rows - 1) {
+                g_bottomEnemies.push(enemy);
+            }
         }
     }
 }
@@ -109,6 +117,33 @@ g_playerProjectile.isActive = false;
 
 
 // ---- GAME LOOP ----
+function updateBottomEnemies() {
+    for (const enemy of g_bottomEnemies) {
+        if (enemy.isActive && !enemy.isPopping) continue;
+        // Try to find the lowest enemy in the same column
+        let column = enemy.x;
+        let newBottomEnemy = null;
+
+        for (const obj of g_gameObjects) {
+            if (obj instanceof Enemy && obj.isActive && !obj.isPopping && obj.x == column) {
+                if (newBottomEnemy == null || obj.y > newBottomEnemy.y) {
+                    newBottomEnemy = obj;
+                }
+            }
+        }
+        if (newBottomEnemy) {
+            g_bottomEnemies[g_bottomEnemies.indexOf(enemy)] = newBottomEnemy;
+        }
+    }
+
+    // Remove inactive enemies
+    for (let i = g_bottomEnemies.length - 1; i >= 0; i--) {
+        if (!g_bottomEnemies[i].isActive) {
+            g_bottomEnemies.splice(i, 1);
+        }
+    }
+}
+
 let g_lastTime = performance.now();
 
 function main(timestamp) {
@@ -122,6 +157,7 @@ function main(timestamp) {
     // 2) Update
     performUpdate(g_gameObjects, dt);
     performUpdate(g_outerObjects, dt);
+    updateBottomEnemies();
 
     // 3) Render
     g_ctx.fillStyle = "#FFFFFF";
