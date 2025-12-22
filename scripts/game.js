@@ -140,7 +140,7 @@ function updateBottomEnemies() {
 
     // Remove inactive enemies
     for (let i = g_bottomEnemies.length - 1; i >= 0; i--) {
-        if (!g_bottomEnemies[i].isActive) {
+        if (!g_bottomEnemies[i].isActive || g_bottomEnemies[i].isPopping) {
             g_bottomEnemies.splice(i, 1);
         }
     }
@@ -148,7 +148,7 @@ function updateBottomEnemies() {
 
 function tryFireEnemyProjectile() {
     if (g_bottomEnemies.length == 0) return;
-    
+
     let activeCount = 0;
     for (const proj of g_enemyProjectiles) {
         if (proj.isActive) activeCount++;
