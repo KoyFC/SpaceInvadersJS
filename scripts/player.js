@@ -106,7 +106,7 @@ class Player extends GameObject {
         
         // console.log("Player fired projectile");
         g_playerProjectile.isActive = true;
-        g_playerProjectile.x = this.x + this.width / 2;
+        g_playerProjectile.x = this.x + this.width / 2 - g_playerProjectile.width / 2;
         g_playerProjectile.y = this.y;
     }
 

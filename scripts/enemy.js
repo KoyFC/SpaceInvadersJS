@@ -73,6 +73,12 @@ class Enemy extends GameObject{
         }
 	}
 
+    fireProjectile(projectile) {
+        projectile.x = this.x + this.width / 2 - projectile.width / 2;
+        projectile.y = this.y + this.height;
+        projectile.isActive = true;
+    }
+
     pop() {
         if (this.isPopping) return;
         

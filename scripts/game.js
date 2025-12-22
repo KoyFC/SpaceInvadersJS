@@ -112,9 +112,11 @@ function spawnEnemies(rows, cols, spacingX, spacingY) {
 spawnEnemies(5, 12, 16, 16);
 let g_enemyCount = g_gameObjects.filter(obj => obj instanceof Enemy).length;
 
-let g_playerProjectile = new PlayerProjectile(-100, -100);
+const g_playerProjectile = new PlayerProjectile(-100, -100);
 g_playerProjectile.isActive = false;
 
+const g_enemyProjectiles = [];
+let g_maxEnemyProjectiles = 1;
 
 // ---- GAME LOOP ----
 function updateBottomEnemies() {
@@ -144,6 +146,36 @@ function updateBottomEnemies() {
     }
 }
 
+function tryFireEnemyProjectile() {
+    if (g_bottomEnemies.length == 0) return;
+    
+    let activeCount = 0;
+    for (const proj of g_enemyProjectiles) {
+        if (proj.isActive) activeCount++;
+    }
+    if (activeCount >= g_maxEnemyProjectiles) return;
+
+    // Randomly select a bottom enemy to fire
+    const index = Math.floor(Math.random() * g_bottomEnemies.length);
+    const enemy = g_bottomEnemies[index];
+
+    // Get first inactive projectile or create a new one
+    let projectile = null;
+    for (const proj of g_enemyProjectiles) {
+        if (!proj.isActive) {
+            projectile = proj;
+            break;
+        }
+    }
+    if (!projectile) {
+        projectile = new EnemyProjectile(-100, -100);
+        g_gameObjects.push(projectile);
+        g_enemyProjectiles.push(projectile);
+    }
+
+    enemy.fireProjectile(projectile);
+}
+
 let g_lastTime = performance.now();
 
 function main(timestamp) {
@@ -158,6 +190,7 @@ function main(timestamp) {
     performUpdate(g_gameObjects, dt);
     performUpdate(g_outerObjects, dt);
     updateBottomEnemies();
+    tryFireEnemyProjectile();
 
     // 3) Render
     g_ctx.fillStyle = "#FFFFFF";
