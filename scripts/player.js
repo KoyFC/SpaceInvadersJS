@@ -17,6 +17,7 @@ class Player extends GameObject {
         this.currentIndex = 0;
 
         this.score = 0;
+        this.lives = 3;
 
         loadImage("images/monkey2.png", (img) => {
             this.isInitialized = true;
@@ -117,5 +118,29 @@ class Player extends GameObject {
         g_playerProjectile.isActive = true;
         g_playerProjectile.x = this.x + this.width / 2 - g_playerProjectile.width / 2;
         g_playerProjectile.y = this.y;
+    }
+
+    hit() {
+        // decrement lives and deactivate one heart UI element
+        this.lives = Math.max(0, this.lives - 1);
+
+        if (typeof g_UIObjects !== 'undefined') {
+            for (const ui of g_UIObjects) {
+                if (ui && ui instanceof heart && ui.slot === this.lives) {
+                    ui.isActive = false;
+                    break;
+                }
+            }
+        }
+
+        // If lives reached zero, freeze the game (stop updates and ticks)
+        if (this.lives <= 0) {
+            if (typeof g_gameOver !== 'undefined') g_gameOver = true;
+            if (typeof g_tickerTimeout !== 'undefined' && g_tickerTimeout) {
+                clearTimeout(g_tickerTimeout);
+                g_tickerTimeout = null;
+            }
+            console.log('Game Over');
+        }
     }
 }

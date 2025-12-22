@@ -28,7 +28,7 @@ class lorax extends GameObject {
 
     updatePosition() {
         this.x = (g_outerCanvas.width - this.width) / 10;
-        this.y = g_outerCanvas.height - this.height;
+        this.y = g_outerCanvas.height - this.height - 100;
     }
 
     start() {

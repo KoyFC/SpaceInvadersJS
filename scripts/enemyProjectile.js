@@ -10,6 +10,7 @@ class EnemyProjectile extends BaseProjectile {
             this.isActive = false;
             // TODO: Handle player hit
             console.log("Player hit by enemy projectile!");
+            g_player.hit();
         }
     }
 }

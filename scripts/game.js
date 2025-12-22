@@ -21,6 +21,9 @@ document.body.appendChild(g_outerCanvas);
 const g_outerCtx = g_outerCanvas.getContext("2d");
 g_outerCtx.imageSmoothingEnabled = false;
 
+// Restart button rectangle in internal canvas coordinates
+let g_restartButtonRect = null;
+
 const g_bgPatternImage = new Image();
 g_bgPatternImage.src = "images/bgPattern.png";
 let g_bgPattern = null;
@@ -46,8 +49,30 @@ resizeCanvas();
 g_canvas.style.visibility = "visible";
 g_outerCanvas.style.visibility = "visible";
 
+// Click handler for restart button (maps client coords to internal canvas coords)
+g_canvas.addEventListener('click', function (e) {
+    if (!g_player || g_player.lives > 0) return;
+    const rect = g_canvas.getBoundingClientRect();
+    const scaleX = INTERNAL_WIDTH / rect.width;
+    const scaleY = INTERNAL_HEIGHT / rect.height;
+    const x = (e.clientX - rect.left) * scaleX;
+    const y = (e.clientY - rect.top) * scaleY;
+    if (g_restartButtonRect) {
+        if (x >= g_restartButtonRect.x && x <= g_restartButtonRect.x + g_restartButtonRect.w
+            && y >= g_restartButtonRect.y && y <= g_restartButtonRect.y + g_restartButtonRect.h) {
+            restartGame();
+        }
+    }
+});
+
+function restartGame() {
+    // Simple restart: reload the page to reinitialize the game state
+    window.location.reload();
+}
+
 let g_isOnFocus = true;
 let g_tickerTimeout = null;
+let g_gameOver = false;
 
 window.onfocus = function() { 
     g_isOnFocus = true;
@@ -101,6 +126,12 @@ function unregisterTicker(ticker) {
 }
 
 function invokeTick() {
+    if (g_gameOver) {
+        // do not run ticks while game is over
+        g_tickerTimeout = null;
+        return;
+    }
+
     for (const ticker of g_tickers) {
         ticker.onTick();
     }
@@ -112,6 +143,7 @@ function invokeTick() {
 // ---- GAME OBJECT MANAGEMENT ----
 const g_gameObjects = [];
 const g_outerObjects = [];
+const g_UIObjects = [];
 
 let g_player = new Player();
 
@@ -131,11 +163,13 @@ function main(timestamp) {
     // 1) Start for uninitialized objects
     performStart(g_gameObjects); // These functions are in helper.js
     performStart(g_outerObjects);
+    performStart(g_UIObjects);
 
     // 2) Update
-    if (g_isOnFocus) {
+    if (g_isOnFocus && !g_gameOver) {
         performUpdate(g_gameObjects, dt);
         performUpdate(g_outerObjects, dt);
+        performUpdate(g_UIObjects, dt);
     }
 
     // 3) Render
@@ -143,6 +177,7 @@ function main(timestamp) {
     g_ctx.fillRect(0, 0, g_canvas.width, g_canvas.height);
     g_outerCtx.clearRect(0, 0, g_outerCanvas.width, g_outerCanvas.height);
     performRender(g_gameObjects, g_ctx);
+    performRender(g_outerObjects, g_outerCtx);
 
     // 4) HUD 
     const HUD_HEIGHT = 22;
@@ -166,12 +201,46 @@ function main(timestamp) {
         g_ctx.textAlign = "left";
         g_ctx.fillText("SCORE: " + g_player.score, 6, textY);
 
-        // TODO: Add heart sprites for lives
-        g_ctx.textAlign = "right";
-        g_ctx.fillText("MONKHITS: " + g_player.score, INTERNAL_WIDTH - 6, textY);
+        // Position MONKHITS to the left so hearts have space on the right
+        // g_ctx.textAlign = "right";
+        // const HEART_AREA_WIDTH = 60;
+        // const MONKHITS_X = INTERNAL_WIDTH - HEART_AREA_WIDTH - 8;
+        // g_ctx.fillText("MONKHITS:", MONKHITS_X, textY);
     }
 
-    performRender(g_outerObjects, g_outerCtx);
+    // 4) UI Render
+    performRender(g_UIObjects, g_ctx);
+    
+    // If player has no lives, draw a restart button centered in the canvas
+    if (g_player && g_player.lives <= 0) {
+        const btnW = 140;
+        const btnH = 36;
+        const btnX = (INTERNAL_WIDTH - btnW) / 2;
+        const btnY = (INTERNAL_HEIGHT - HUD_HEIGHT - btnH) / 2;
+
+        // store rect for click detection
+        g_restartButtonRect = { x: btnX, y: btnY, w: btnW, h: btnH };
+
+        // dim background
+        g_ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        g_ctx.fillRect(0, 0, INTERNAL_WIDTH, INTERNAL_HEIGHT - HUD_HEIGHT);
+
+        // button
+        g_ctx.fillStyle = '#222';
+        g_ctx.fillRect(btnX, btnY, btnW, btnH);
+        g_ctx.strokeStyle = '#fff';
+        g_ctx.lineWidth = 2;
+        g_ctx.strokeRect(btnX + 1, btnY + 1, btnW - 2, btnH - 2);
+
+        // text
+        g_ctx.fillStyle = '#fff';
+        g_ctx.font = '14px Consolas, monospace';
+        g_ctx.textAlign = 'center';
+        g_ctx.textBaseline = 'middle';
+        g_ctx.fillText('RESTART', btnX + btnW / 2, btnY + btnH / 2);
+    } else {
+        g_restartButtonRect = null;
+    }
 
     requestAnimationFrame(main);
 }
@@ -184,9 +253,20 @@ let LORAX =
     },
 ]
 
+let HEART = 
+[
+    //Heart slots (slot 0 = rightmost, slot 2 = leftmost)
+    { idle: { src: "images/heart.png", frames: 2, fps: 2 }, slot: 0 },
+    { idle: { src: "images/heart.png", frames: 2, fps: 2 }, slot: 1 },
+    { idle: { src: "images/heart.png", frames: 2, fps: 2 }, slot: 2 },
+]
+
 let newLorax = new lorax(LORAX[0]);
-console.log(newLorax);
 g_outerObjects.push(newLorax);
+
+g_UIObjects.push(new heart(HEART[0]));
+g_UIObjects.push(new heart(HEART[1]));
+g_UIObjects.push(new heart(HEART[2]));
 
 function waitForGOInit() {
     let ready = g_gameObjects.every(go => go.isInitialized) 
