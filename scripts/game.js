@@ -81,9 +81,12 @@ const TICK_INTERVAL = 1000;
 let g_tickMultiplier = 1;
 const g_tickers = [];
 
-function updateTickingMultiplier() {
+function handleEnemyDead() {
+    // Update tick multiplier based on remaining enemies
     g_tickMultiplier = Math.max(0.1, g_army.enemyCount / g_army.maxEnemies);
     console.log("Tick Multiplier updated to: " + g_tickMultiplier);
+
+    // TODO: Update number of projectiles
 }
 
 function registerTicker(ticker) {

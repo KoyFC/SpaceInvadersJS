@@ -108,7 +108,7 @@ class Enemy extends GameObject{
                 console.log("Player scored " + this.color.scoreValue + ", total: " + g_player.score);
             }
         }
-        updateTickingMultiplier();
+        handleEnemyDead();
 
         setTimeout(() => {
             this.isActive = false;
