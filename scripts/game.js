@@ -88,8 +88,15 @@ function spawnEnemies(rows, cols, spacingX, spacingY) {
     const startY = 20;
 
     for (let row = 0; row < rows; row++) {
+        let color = Color.RED;
+        if (row == 0) {
+            color = Color.GREEN;
+        } else if (row <= 2) {
+            color = Color.BLUE;
+        }
+
         for (let col = 0; col < cols; col++) {
-            let enemy = new Enemy(Color.RED, startX + col * spacingX, startY + row * spacingY);
+            let enemy = new Enemy(color, startX + col * spacingX, startY + row * spacingY);
             g_gameObjects.push(enemy);
         }
     }
