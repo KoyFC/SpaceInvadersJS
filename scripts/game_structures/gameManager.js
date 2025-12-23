@@ -2,6 +2,7 @@ class GameManager {
     constructor(round = 1) {
         this.round = round;
         this.baseDifficulty = 1 + (this.round - 1) * 0.1;
+        this.isRestarting = false;
 
         this.startRound();
     }
@@ -19,6 +20,9 @@ class GameManager {
     }
 
     restartRound() {
+        if (this.isRestarting) return;
+        this.isRestarting = true;
+        
         g_gameOver = false;
         g_tickMultiplier = 1;
 
@@ -27,6 +31,7 @@ class GameManager {
         g_playerProjectile.isActive = false;
         
         this.startRound();
+        this.isRestarting = false;
     }
 
     update(dt) {
@@ -107,12 +112,11 @@ class GameManager {
             g_ctx.font = '14px Consolas, monospace';
             g_ctx.textAlign = 'center';
             g_ctx.textBaseline = 'middle';
-            g_ctx.fillText('RESTART', btnX + btnW / 2, btnY + btnH / 2);
+            g_ctx.fillText('ENTER TO RESTART', btnX + btnW / 2, btnY + btnH / 2);
 
-            if (g_keysDown["Space"] || g_keysDown["Enter"]) {
-                setTimeout(() => {
-                    GAME_MANAGER.restartRound();
-                }, 100);
+            if (g_keysDown["Enter"]) {
+                delete g_keysDown["Enter"];
+                GAME_MANAGER.restartRound();
             }
         } else {
             g_restartButtonRect = null;

@@ -129,7 +129,7 @@ class Army extends GameObject {
         // Get first inactive projectile or create a new one
         let projectile = null;
         for (const proj of this.enemyProjectiles) {
-            if (!proj.isActive) {
+            if (!proj.isActive && proj.isInitialized) {
                 projectile = proj;
                 break;
             }
@@ -138,6 +138,8 @@ class Army extends GameObject {
             projectile = new EnemyProjectile(-100, -100);
             this.enemyProjectiles.push(projectile);
         }
+
+        if (!projectile.isInitialized) return;
 
         enemy.fireProjectile(projectile);
     }
@@ -191,6 +193,10 @@ class Army extends GameObject {
 
     resetArmy() {
         this.direction = Direction.RIGHT;
+        
+        for (const proj of this.enemyProjectiles) {
+            proj.isActive = false;
+        }
         
         for (let i = g_gameObjects.length - 1; i >= 0; i--) {
             if (g_gameObjects[i] instanceof Enemy) {
