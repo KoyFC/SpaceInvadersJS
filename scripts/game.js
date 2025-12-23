@@ -113,6 +113,8 @@ function handleEnemyDead() {
         // Increase projectile amount
         g_army.maxEnemyProjectiles = Math.min(g_army.maxEnemyProjectiles + 1, 3);
     }
+
+    g_backgroundMusic.playbackRate = 1 + (1 - g_enemyTickMultiplier) * 0.25;
 }
 
 function registerTicker(ticker) {

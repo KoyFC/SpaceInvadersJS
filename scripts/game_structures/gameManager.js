@@ -1,15 +1,15 @@
 class GameManager {
-    constructor(round = 1) {
+    constructor(round = 0) {
         this.round = round;
         this.isRestarting = false;
 
-        this.roundOver = false;
+        this.roundOver = true;
 
         this.score = 0;
         this.hiScore = 0;
 
         this.loadCookies();
-        this.startRound();
+        //this.startRound();
     }
 
     startRound() {
@@ -17,6 +17,7 @@ class GameManager {
             g_tickerTimeout = setTimeout(invokeTick, BASE_TICK_INTERVAL * g_enemyTickMultiplier);
         }
         this.roundOver = false;
+        g_backgroundMusic.playbackRate = 1;
     }
 
     nextRound() {
@@ -163,7 +164,7 @@ class GameManager {
         if (typeof localStorage !== 'undefined') {
             try { localStorage.setItem('hiScore', String(this.hiScore)); }
             catch (e) { 
-                
+
             }
         }
     }
