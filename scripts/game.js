@@ -1,4 +1,4 @@
-const DEBUG_MODE = true;
+let DEBUG_MODE = false;
 
 // ---- INTERNAL RESOLUTION ----
 const INTERNAL_WIDTH = 224;
@@ -198,6 +198,11 @@ let g_lastTime = performance.now();
 function main(timestamp) {
     const dt = (timestamp - g_lastTime) / 1000;
     g_lastTime = timestamp;
+
+    if (g_keysDown["KeyG"]) {
+        DEBUG_MODE = !DEBUG_MODE;
+        delete g_keysDown["KeyG"];
+    }
 
     GAME_MANAGER.update(dt);
 
