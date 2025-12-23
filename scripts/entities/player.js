@@ -16,7 +16,6 @@ class Player extends GameObject {
         this.images = [];
         this.currentIndex = 0;
 
-        this.score = 0;
         this.maxLives = 3;
         this.lives = this.maxLives;
 
@@ -59,10 +58,6 @@ class Player extends GameObject {
     reset() {
         this.x = (INTERNAL_WIDTH - this.width) / 2;
         this.y = INTERNAL_HEIGHT - this.height - 22;
-
-        if (this.lives <= 0) {
-            this.score = 0;
-        }
 
         this.lives = this.maxLives;
         this.resetHeartUI();

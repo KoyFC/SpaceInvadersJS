@@ -5,6 +5,10 @@ class GameManager {
 
         this.roundOver = false;
 
+        this.score = 0;
+        this.hiScore = 0;
+
+        this.loadCookies();
         this.startRound();
     }
 
@@ -27,6 +31,10 @@ class GameManager {
         this.isRestarting = true;
         
         g_enemyTickMultiplier = 1;
+
+        if (g_player.lives <= 0) {
+            this.score = 0;
+        }
 
         g_player.reset();
         g_army.resetArmy();
@@ -76,7 +84,7 @@ class GameManager {
             const textY = hudY + HUD_HEIGHT / 2;
 
             g_ctx.textAlign = "left";
-            g_ctx.fillText("SCORE: " + g_player.score, 6, textY);
+            g_ctx.fillText("SCORE: " + this.score, 6, textY);
 
             // Position MONKHITS to the left so hearts have space on the right
             // g_ctx.textAlign = "right";
@@ -92,6 +100,7 @@ class GameManager {
             g_ctx.fillStyle = 'rgba(0,0,0,0.4)';
             g_ctx.fillRect(0, 0, INTERNAL_WIDTH, INTERNAL_HEIGHT - HUD_HEIGHT);
             if (g_player.lives <= 0) {
+                this.checkHiScore(this.score);
                 g_restartButton.isActive = true;
                 g_nextRoundButton.isActive = false;
             }
@@ -107,5 +116,26 @@ class GameManager {
 
         // 5) UI Render
         performRender(g_UIObjects, g_ctx);
+    }
+
+    checkHiScore(score) {
+        if (score > this.hiScore) {
+            this.hiScore = score;
+            this.saveCookies();
+        }
+    }
+
+    loadCookies() {
+        const cookies = document.cookie.split("; ");
+        for (const cookie of cookies) {
+            const [name, value] = cookie.split("=");
+            if (name === "hiScore") {
+                this.hiScore = parseInt(value, 10) || 0;
+            }
+        }
+    }
+
+    saveCookies() {
+        document.cookie = "hiScore=" + this.hiScore + "; path=/; max-age=" + (60 * 60 * 24 * 365);
     }
 }

@@ -104,7 +104,7 @@ class Enemy extends GameObject{
         // Add score to player depending on enemy color
         if (this.color && typeof this.color.scoreValue === 'number') {
             if (typeof g_player !== 'undefined' && g_player) {
-                g_player.score += this.color.scoreValue;
+                GAME_MANAGER.score += this.color.scoreValue;
                 // console.log("Player scored " + this.color.scoreValue + ", total: " + g_player.score);
             }
         }
