@@ -1,7 +1,6 @@
 class GameManager {
     constructor(round = 1) {
         this.round = round;
-        this.baseDifficulty = 1 + (this.round - 1) * 0.1;
         this.isRestarting = false;
 
         this.startRound();
@@ -9,13 +8,14 @@ class GameManager {
 
     startRound() {
         if (!g_tickerTimeout) {
-            g_tickerTimeout = setTimeout(invokeTick, TICK_INTERVAL * g_tickMultiplier);
+            g_tickerTimeout = setTimeout(invokeTick, BASE_TICK_INTERVAL * g_enemyTickMultiplier);
         }
     }
 
     nextRound() {
         this.round++;
-        this.baseDifficulty = 1 + (this.round - 1) * 0.1;
+        g_difficultyMultiplier = 1 + (this.round - 1) * 0.1;
+        // console.log("Starting round " + this.round + ", difficulty multiplier: " + g_difficultyMultiplier);
         this.restartRound();
     }
 
@@ -24,7 +24,7 @@ class GameManager {
         this.isRestarting = true;
         
         g_gameOver = false;
-        g_tickMultiplier = 1;
+        g_enemyTickMultiplier = 1;
 
         g_player.reset();
         g_army.resetArmy();

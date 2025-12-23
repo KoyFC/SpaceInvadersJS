@@ -56,7 +56,7 @@ let g_gameOver = false;
 window.onfocus = function() { 
     g_isOnFocus = true;
     if (!g_tickerTimeout) {
-        g_tickerTimeout = setTimeout(invokeTick, TICK_INTERVAL * g_tickMultiplier);
+        g_tickerTimeout = setTimeout(invokeTick, BASE_TICK_INTERVAL * g_enemyTickMultiplier);
     }
 }
 window.onblur = function() { 
@@ -81,16 +81,23 @@ addEventListener("keyup", function (e) {
 
 
 // ---- TICK MANAGEMENT ----
-const TICK_INTERVAL = 1000;
-let g_tickMultiplier = 1;
+const BASE_TICK_INTERVAL = 1000;
+let g_enemyTickMultiplier = 1;
+let g_difficultyMultiplier = 1;
 const g_tickers = [];
 
 function handleEnemyDead() {
     // Update tick multiplier based on remaining enemies
-    g_tickMultiplier = Math.max(0.1, g_army.enemyCount / g_army.maxEnemies);
-    console.log("Tick Multiplier updated to: " + g_tickMultiplier);
+    g_enemyTickMultiplier = Math.max(0.1, g_army.enemyCount / g_army.maxEnemies);
+    // console.log("Enemy Tick Multiplier updated to: " + g_enemyTickMultiplier);
 
-    // TODO?: Update number of projectiles
+    if (g_army.enemyCount <= 0) {
+        GAME_MANAGER.nextRound();
+    }
+    else if (g_army.enemyCount % 20 == 0) {
+        // Increase projectile amount
+        g_army.maxEnemyProjectiles = Math.min(g_army.maxEnemyProjectiles + 1, 3);
+    }
 }
 
 function registerTicker(ticker) {
@@ -115,7 +122,7 @@ function invokeTick() {
         ticker.onTick();
     }
 
-    g_tickerTimeout = setTimeout(invokeTick, TICK_INTERVAL * g_tickMultiplier);
+    g_tickerTimeout = setTimeout(invokeTick, BASE_TICK_INTERVAL * g_enemyTickMultiplier * g_difficultyMultiplier);
 }
 
 
