@@ -109,6 +109,7 @@ class Enemy extends GameObject{
             }
         }
         handleEnemyDead();
+        startPopSound();
 
         setTimeout(() => {
             this.isActive = false;

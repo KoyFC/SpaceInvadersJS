@@ -84,7 +84,12 @@ class GameManager {
             const textY = hudY + HUD_HEIGHT / 2;
 
             g_ctx.textAlign = "left";
-            g_ctx.fillText("SCORE: " + this.score, 6, textY);
+            g_ctx.fillText("ROUND: " + this.round, 6, textY);
+
+            g_ctx.textAlign = "left";
+            g_ctx.fillText("SCORE: " + this.score, 6, INTERNAL_HEIGHT - textY);
+            g_ctx.textAlign = "right";
+            g_ctx.fillText("HI-SCORE: " + this.hiScore, INTERNAL_WIDTH - 6, INTERNAL_HEIGHT - textY);
 
             // Position MONKHITS to the left so hearts have space on the right
             // g_ctx.textAlign = "right";
@@ -126,16 +131,40 @@ class GameManager {
     }
 
     loadCookies() {
-        const cookies = document.cookie.split("; ");
+        const cookies = document.cookie ? document.cookie.split("; ") : [];
+        let found = false;
         for (const cookie of cookies) {
             const [name, value] = cookie.split("=");
             if (name === "hiScore") {
                 this.hiScore = parseInt(value, 10) || 0;
+                found = true;
+                break;
+            }
+        }
+        if (!found && typeof localStorage !== 'undefined') {
+            try {
+                const ls = localStorage.getItem('hiScore');
+                if (ls !== null) this.hiScore = parseInt(ls, 10) || 0;
+            }
+            catch (e) {
+                // ignore localStorage errors
             }
         }
     }
 
     saveCookies() {
-        document.cookie = "hiScore=" + this.hiScore + "; path=/; max-age=" + (60 * 60 * 24 * 365);
+        const cookieStr = "hiScore=" + this.hiScore + "; path=/; max-age=" + (60 * 60 * 24 * 365);
+        try {
+            document.cookie = cookieStr;
+        }
+        catch (e) {
+            // ignore cookie write errors
+        }
+        if (typeof localStorage !== 'undefined') {
+            try { localStorage.setItem('hiScore', String(this.hiScore)); }
+            catch (e) { 
+                
+            }
+        }
     }
 }

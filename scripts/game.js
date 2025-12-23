@@ -67,8 +67,15 @@ window.onblur = function() {
 const g_backgroundMusic = document.getElementById("bgm");
 
 function startMusic() {
-    g_backgroundMusic.volume = 0.3;
+    g_backgroundMusic.volume = 0.1;
     g_backgroundMusic.play();
+}
+
+function startPopSound() {
+    const g_popSfx = document.getElementById("pop");
+    g_popSfx.volume = 0.3;
+    g_popSfx.currentTime = 0;
+    g_popSfx.play();
 }
 
 window.addEventListener("keydown", startMusic, { once: true });
