@@ -63,6 +63,17 @@ window.onblur = function() {
     }
 }
 
+// ---- AUDIO HANDLING ----
+const g_backgroundMusic = document.getElementById("bgm");
+
+function startMusic() {
+    g_backgroundMusic.volume = 0.3;
+    g_backgroundMusic.play();
+}
+
+window.addEventListener("keydown", startMusic, { once: true });
+window.addEventListener("click", startMusic, { once: true });
+
 // ---- INPUT HANDLING ----
 let g_keysDown = {};
 
@@ -141,6 +152,7 @@ let LORAX =
     { idle: {src: "images/lorax.png", frames: 5, fps: 5} },
 ]
 let newLorax = new lorax(LORAX[0]);
+g_outerObjects.push(new loraxFloor());
 g_outerObjects.push(newLorax);
 
 let HEART = 
