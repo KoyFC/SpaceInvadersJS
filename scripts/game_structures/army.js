@@ -156,8 +156,17 @@ class Army extends GameObject {
         let shouldChangeDirection = false;
         const moveAmount = this.displacement.x * this.direction;
 
+        let shouldEndGame = this.checkBottom();
+
+        if (shouldEndGame) {
+            GAME_MANAGER.roundOver = true;
+            g_player.lives = 0;
+            g_player.hit();
+            return;
+        }
+
         let list = (this.direction == Direction.RIGHT) ? this.rightBorderEnemies : this.leftBorderEnemies;
-        shouldChangeDirection = this.checkBorder(moveAmount, list);
+        shouldChangeDirection = this.checkSideBorders(moveAmount, list);
 
         if (shouldChangeDirection) {
             this.reverseDirection();
@@ -167,7 +176,16 @@ class Army extends GameObject {
         }
     }
 
-    checkBorder(moveAmount, enemyList) {
+    checkBottom() {
+        for (const enemy of this.bottomEnemies) {
+            if (enemy.y + enemy.height >= g_player.y + g_player.height * 2 / 3) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    checkSideBorders(moveAmount, enemyList) {
         for (const enemy of enemyList) {
             const newX = enemy.x + moveAmount;
             if (newX <= 0 || newX + enemy.width >= INTERNAL_WIDTH) {
