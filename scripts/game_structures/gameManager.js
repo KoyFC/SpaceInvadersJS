@@ -3,6 +3,8 @@ class GameManager {
         this.round = round;
         this.isRestarting = false;
 
+        this.roundOver = false;
+
         this.startRound();
     }
 
@@ -10,6 +12,7 @@ class GameManager {
         if (!g_tickerTimeout) {
             g_tickerTimeout = setTimeout(invokeTick, BASE_TICK_INTERVAL * g_enemyTickMultiplier);
         }
+        this.roundOver = false;
     }
 
     nextRound() {
@@ -23,7 +26,6 @@ class GameManager {
         if (this.isRestarting) return;
         this.isRestarting = true;
         
-        g_gameOver = false;
         g_enemyTickMultiplier = 1;
 
         g_player.reset();
@@ -41,11 +43,11 @@ class GameManager {
         performStart(g_UIObjects);
 
         // 2) Update
-        if (g_isOnFocus && !g_gameOver) {
+        if (g_isOnFocus && !this.roundOver) {
             performUpdate(g_gameObjects, dt);
             performUpdate(g_outerObjects, dt);
-            performUpdate(g_UIObjects, dt);
         }
+        performUpdate(g_UIObjects, dt);
 
         // 3) Render
         g_ctx.fillStyle = g_ctx.createPattern(g_bgPatternImage, 'repeat');
@@ -82,44 +84,28 @@ class GameManager {
             // const MONKHITS_X = INTERNAL_WIDTH - HEART_AREA_WIDTH - 8;
             // g_ctx.fillText("MONKHITS:", MONKHITS_X, textY);
         }
-
-        // 4) UI Render
-        performRender(g_UIObjects, g_ctx);
         
         // If player has no lives, draw a restart button centered in the canvas
-        if (g_player && g_player.lives <= 0) {
-            const btnW = 140;
-            const btnH = 36;
-            const btnX = (INTERNAL_WIDTH - btnW) / 2;
-            const btnY = (INTERNAL_HEIGHT - HUD_HEIGHT - btnH) / 2;
 
-            // store rect for click detection
-            g_restartButtonRect = { x: btnX, y: btnY, w: btnW, h: btnH };
-
+        if (this.roundOver) {
             // dim background
             g_ctx.fillStyle = 'rgba(0,0,0,0.4)';
             g_ctx.fillRect(0, 0, INTERNAL_WIDTH, INTERNAL_HEIGHT - HUD_HEIGHT);
-
-            // button
-            g_ctx.fillStyle = '#222';
-            g_ctx.fillRect(btnX, btnY, btnW, btnH);
-            g_ctx.strokeStyle = '#fff';
-            g_ctx.lineWidth = 2;
-            g_ctx.strokeRect(btnX + 1, btnY + 1, btnW - 2, btnH - 2);
-
-            // text
-            g_ctx.fillStyle = '#fff';
-            g_ctx.font = '14px Consolas, monospace';
-            g_ctx.textAlign = 'center';
-            g_ctx.textBaseline = 'middle';
-            g_ctx.fillText('ENTER TO RESTART', btnX + btnW / 2, btnY + btnH / 2);
-
-            if (g_keysDown["Enter"]) {
-                delete g_keysDown["Enter"];
-                GAME_MANAGER.restartRound();
+            if (g_player.lives <= 0) {
+                g_restartButton.isActive = true;
+                g_nextRoundButton.isActive = false;
             }
-        } else {
-            g_restartButtonRect = null;
+            else {
+                g_restartButton.isActive = false;
+                g_nextRoundButton.isActive = true;
+            }
         }
+        else {
+            g_restartButton.isActive = false;
+            g_nextRoundButton.isActive = false;
+        }
+
+        // 5) UI Render
+        performRender(g_UIObjects, g_ctx);
     }
 }

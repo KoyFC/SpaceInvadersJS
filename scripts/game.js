@@ -21,9 +21,6 @@ document.body.appendChild(g_outerCanvas);
 const g_outerCtx = g_outerCanvas.getContext("2d");
 g_outerCtx.imageSmoothingEnabled = false;
 
-// Restart button rectangle in internal canvas coordinates
-let g_restartButtonRect = null;
-
 const g_bgPatternImage = new Image();
 g_bgPatternImage.src = "images/bgPattern.png";
 let g_bgPattern = null;
@@ -51,7 +48,6 @@ g_outerCanvas.style.visibility = "visible";
 
 let g_isOnFocus = true;
 let g_tickerTimeout = null;
-let g_gameOver = false;
 
 window.onfocus = function() { 
     g_isOnFocus = true;
@@ -92,9 +88,10 @@ function handleEnemyDead() {
     // console.log("Enemy Tick Multiplier updated to: " + g_enemyTickMultiplier);
 
     if (g_army.enemyCount <= 0) {
-        GAME_MANAGER.nextRound();
+        GAME_MANAGER.roundOver = true;
     }
-    else if (g_army.enemyCount % 20 == 0) {
+
+    if (g_army.enemyCount % 20 == 0) {
         // Increase projectile amount
         g_army.maxEnemyProjectiles = Math.min(g_army.maxEnemyProjectiles + 1, 3);
     }
@@ -112,8 +109,9 @@ function unregisterTicker(ticker) {
 }
 
 function invokeTick() {
-    if (g_gameOver) {
-        // do not run ticks while game is over
+    if (GAME_MANAGER.roundOver) {
+        // do not run ticks while game stopped
+        clearTimeout(g_tickerTimeout);
         g_tickerTimeout = null;
         return;
     }
@@ -142,18 +140,43 @@ let LORAX =
 [
     { idle: {src: "images/lorax.png", frames: 5, fps: 5} },
 ]
+let newLorax = new lorax(LORAX[0]);
+g_outerObjects.push(newLorax);
 
 let HEART = 
 [
     { idle: { src: "images/heart.png", frames: 2, fps: 2 } }
 ]
-
-let newLorax = new lorax(LORAX[0]);
-g_outerObjects.push(newLorax);
-
 for (let i = 0; i < g_player.maxLives; i++) {
     g_UIObjects.push(new heart(HEART[0], i));
 }
+
+const RESTART_BUTTON_DATA = {
+    x: (INTERNAL_WIDTH - 140) / 2,
+    y: (INTERNAL_HEIGHT - 22 - 36) / 2,
+    width: 140,
+    height: 36,
+    buttonColor: '#222',
+    text: "ENTER TO RESTART",
+    textColor: '#fff',
+    callback: () => {
+        GAME_MANAGER.restartRound();
+    }
+}
+const NEXT_ROUND_BUTTON_DATA = {
+    x: (INTERNAL_WIDTH - 180) / 2,
+    y: (INTERNAL_HEIGHT - 22 - 36) / 2,
+    width: 180,
+    height: 36,
+    buttonColor: '#ff4000ff',
+    text: "ENTER FOR NEXT ROUND",
+    textColor: '#000',
+    callback: () => {
+        GAME_MANAGER.nextRound();
+    }
+}
+const g_restartButton = new UIButton(RESTART_BUTTON_DATA);
+const g_nextRoundButton = new UIButton(NEXT_ROUND_BUTTON_DATA);
 
 
 // ---- GAME LOOP ----

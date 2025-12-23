@@ -134,11 +134,12 @@ class Player extends GameObject {
 
         // If lives reached zero, freeze the game (stop updates and ticks)
         if (this.lives <= 0) {
-            if (typeof g_gameOver !== 'undefined') g_gameOver = true;
             if (typeof g_tickerTimeout !== 'undefined' && g_tickerTimeout) {
                 clearTimeout(g_tickerTimeout);
                 g_tickerTimeout = null;
             }
+            
+            GAME_MANAGER.roundOver = true;
         }
 
         if (typeof g_UIObjects === 'undefined') return;
