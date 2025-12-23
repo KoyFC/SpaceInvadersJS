@@ -6,6 +6,7 @@ class heart extends GameObject {
         this.width = 0;
         this.height = 0;
         this.idleAnimation = null;
+        this.emptyAnimation = null;
 
         this.imagesReady = 0;
 
@@ -19,13 +20,18 @@ class heart extends GameObject {
             CheckAllImagesReady();
         });
 
+        loadImage("images/emptyHeart.png", (img) => {
+            this.emptyAnimation = new SpriteSheet(img, 1, 1);
+            this.imagesReady++;
+            CheckAllImagesReady();
+        });
+
         const CheckAllImagesReady = () => {
-            if (this.imagesReady == 1) {
+            if (this.imagesReady == 2) {
                 this.currentAnimation = this.idleAnimation;
                 this.isInitialized = true;
             }
         };
-
     }
 
     updatePosition() {
@@ -57,5 +63,8 @@ class heart extends GameObject {
         this.currentAnimation.render(ctx, this.x, this.y, this.scale);
     }
 
-    
+    deactivate() {
+        // this.isActive = false;
+        this.currentAnimation = this.emptyAnimation;
+    }
 }

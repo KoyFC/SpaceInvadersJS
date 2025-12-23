@@ -121,17 +121,8 @@ class Player extends GameObject {
     }
 
     hit() {
-        // decrement lives and deactivate one heart UI element
+        // decrement lives
         this.lives = Math.max(0, this.lives - 1);
-
-        if (typeof g_UIObjects !== 'undefined') {
-            for (const ui of g_UIObjects) {
-                if (ui && ui instanceof heart && ui.slot === this.lives) {
-                    ui.isActive = false;
-                    break;
-                }
-            }
-        }
 
         // If lives reached zero, freeze the game (stop updates and ticks)
         if (this.lives <= 0) {
@@ -141,6 +132,17 @@ class Player extends GameObject {
                 g_tickerTimeout = null;
             }
             console.log('Game Over');
+        }
+
+        // deactivate one heart UI element
+        if (typeof g_UIObjects === 'undefined') return;
+        const hearts = g_UIObjects.filter(obj => obj instanceof heart);
+
+        for (const heart of hearts) {
+            if (heart.slot == this.lives) {
+                heart.deactivate();
+                break;
+            }
         }
     }
 }
