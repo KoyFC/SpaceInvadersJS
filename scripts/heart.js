@@ -1,5 +1,5 @@
 class heart extends GameObject {
-    constructor(data) {
+    constructor(data, slot) {
         super(0, 0, 1);
         
         this.scale = 1;
@@ -10,7 +10,7 @@ class heart extends GameObject {
 
         this.imagesReady = 0;
 
-        this.slot = (typeof data.slot === 'number') ? data.slot : 0;
+        this.slot = slot;
 
         loadImage(data.idle.src, (img) => {
             this.idleAnimation = new SpriteSheet(img, data.idle.frames, data.idle.fps);

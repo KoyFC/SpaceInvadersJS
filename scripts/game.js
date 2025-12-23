@@ -255,18 +255,17 @@ let LORAX =
 
 let HEART = 
 [
-    //Heart slots (slot 0 = rightmost, slot 2 = leftmost)
-    { idle: { src: "images/heart.png", frames: 2, fps: 2 }, slot: 0 },
-    { idle: { src: "images/heart.png", frames: 2, fps: 2 }, slot: 1 },
-    { idle: { src: "images/heart.png", frames: 2, fps: 2 }, slot: 2 },
+    { 
+        idle: { src: "images/heart.png", frames: 2, fps: 2 }
+    },
 ]
 
 let newLorax = new lorax(LORAX[0]);
 g_outerObjects.push(newLorax);
 
-g_UIObjects.push(new heart(HEART[0]));
-g_UIObjects.push(new heart(HEART[1]));
-g_UIObjects.push(new heart(HEART[2]));
+for (let i = 0; i < g_player.lives; i++) {
+    g_UIObjects.push(new heart(HEART[0], i));
+}
 
 function waitForGOInit() {
     let ready = g_gameObjects.every(go => go.isInitialized) 
