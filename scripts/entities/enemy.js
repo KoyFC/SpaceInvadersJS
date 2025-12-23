@@ -58,7 +58,7 @@ class Enemy extends GameObject{
 
     start() 
 	{ 
-        console.log("Enemy started");
+        // console.log("Enemy started");
 	}
 
     update(dt) 
@@ -71,20 +71,22 @@ class Enemy extends GameObject{
 		if(!this.isInitialized || !this.isActive) return;
         ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
 
-        if (DEBUG_MODE && g_army.bottomEnemies.includes(this)) {
-            ctx.strokeStyle = "red";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(this.x, this.y, this.width, this.height);
-        }
-        if (DEBUG_MODE && g_army.leftBorderEnemies.includes(this)) {
-            ctx.strokeStyle = "blue";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(this.x, this.y, this.width, this.height);
-        }
-        if (DEBUG_MODE && g_army.rightBorderEnemies.includes(this)) {
-            ctx.strokeStyle = "green";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(this.x, this.y, this.width, this.height);
+        if (DEBUG_MODE) {
+            if (g_army.bottomEnemies.includes(this)) {
+                ctx.strokeStyle = "red";
+                ctx.lineWidth = 1;
+                ctx.strokeRect(this.x, this.y, this.width, this.height);
+            }
+            if (g_army.leftBorderEnemies.includes(this)) {
+                ctx.strokeStyle = "blue";
+                ctx.lineWidth = 1;
+                ctx.strokeRect(this.x, this.y, this.width, this.height);
+            }
+            if (g_army.rightBorderEnemies.includes(this)) {
+                ctx.strokeStyle = "green";
+                ctx.lineWidth = 1;
+                ctx.strokeRect(this.x, this.y, this.width, this.height);
+            }
         }
 	}
 

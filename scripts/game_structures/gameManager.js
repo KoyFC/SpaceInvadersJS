@@ -9,7 +9,6 @@ class GameManager {
         this.hiScore = 0;
 
         this.loadCookies();
-        //this.startRound();
     }
 
     startRound() {
@@ -57,6 +56,7 @@ class GameManager {
             performUpdate(g_outerObjects, dt);
         }
         performUpdate(g_UIObjects, dt);
+        this.checkHiScore(this.score);
 
         // 3) Render
         g_ctx.fillStyle = g_ctx.createPattern(g_bgPatternImage, 'repeat');
@@ -77,36 +77,28 @@ class GameManager {
         g_ctx.lineWidth = 1;
         g_ctx.strokeRect(0, hudY, INTERNAL_WIDTH, HUD_HEIGHT);
 
-        if (typeof g_player !== 'undefined' && g_player) {
-            g_ctx.fillStyle = "#FFFFFF";
-            g_ctx.font = "11px Consolas, monospace";
-            g_ctx.textBaseline = "middle";
+        // Texts
+        g_ctx.fillStyle = "#FFFFFF";
+        g_ctx.font = "11px Consolas, monospace";
+        g_ctx.textBaseline = "middle";
 
-            const textY = hudY + HUD_HEIGHT / 2;
+        const textY = hudY + HUD_HEIGHT / 2;
 
-            g_ctx.textAlign = "left";
-            g_ctx.fillText("ROUND: " + this.round, 6, textY);
+        g_ctx.textAlign = "left";
+        g_ctx.fillText("ROUND: " + this.round, 6, textY);
 
-            g_ctx.textAlign = "left";
-            g_ctx.fillText("SCORE: " + this.score, 6, INTERNAL_HEIGHT - textY);
-            g_ctx.textAlign = "right";
-            g_ctx.fillText("HI-SCORE: " + this.hiScore, INTERNAL_WIDTH - 6, INTERNAL_HEIGHT - textY);
+        g_ctx.textAlign = "left";
+        g_ctx.fillText("SCORE: " + this.score, 6, INTERNAL_HEIGHT - textY);
+        g_ctx.textAlign = "right";
+        g_ctx.fillText("HI-SCORE: " + this.hiScore, INTERNAL_WIDTH - 6, INTERNAL_HEIGHT - textY);
 
-            // Position MONKHITS to the left so hearts have space on the right
-            // g_ctx.textAlign = "right";
-            // const HEART_AREA_WIDTH = 60;
-            // const MONKHITS_X = INTERNAL_WIDTH - HEART_AREA_WIDTH - 8;
-            // g_ctx.fillText("MONKHITS:", MONKHITS_X, textY);
-        }
-        
-        // If player has no lives, draw a restart button centered in the canvas
-
+        // Buttons
         if (this.roundOver) {
             // dim background
             g_ctx.fillStyle = 'rgba(0,0,0,0.4)';
             g_ctx.fillRect(0, 0, INTERNAL_WIDTH, INTERNAL_HEIGHT - HUD_HEIGHT);
+            // show corresponding button
             if (g_player.lives <= 0) {
-                this.checkHiScore(this.score);
                 g_restartButton.isActive = true;
                 g_nextRoundButton.isActive = false;
             }
@@ -144,12 +136,10 @@ class GameManager {
         }
         if (!found && typeof localStorage !== 'undefined') {
             try {
-                const ls = localStorage.getItem('hiScore');
-                if (ls !== null) this.hiScore = parseInt(ls, 10) || 0;
+                const hiScoreCookie = localStorage.getItem('hiScore');
+                if (hiScoreCookie != null) this.hiScore = parseInt(hiScoreCookie, 10) || 0;
             }
-            catch (e) {
-                // ignore localStorage errors
-            }
+            catch (e) {}
         }
     }
 
@@ -158,14 +148,11 @@ class GameManager {
         try {
             document.cookie = cookieStr;
         }
-        catch (e) {
-            // ignore cookie write errors
-        }
+        catch (e) {}
+
         if (typeof localStorage !== 'undefined') {
             try { localStorage.setItem('hiScore', String(this.hiScore)); }
-            catch (e) { 
-
-            }
+            catch (e) {}
         }
     }
 }

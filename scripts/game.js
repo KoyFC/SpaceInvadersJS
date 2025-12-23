@@ -149,22 +149,21 @@ const g_gameObjects = [];
 const g_outerObjects = [];
 const g_UIObjects = [];
 
-let g_player = new Player();
+const g_player = new Player();
 
-let g_army = new Army(5, 12, 16, 16);
+const g_army = new Army(5, 12, 16, 16);
 
 const g_playerProjectile = new PlayerProjectile(-100, -100);
 g_playerProjectile.isActive = false;
 
-let LORAX = 
+const LORAX = 
 [
     { idle: {src: "images/lorax.png", frames: 5, fps: 5} },
 ]
-let newLorax = new lorax(LORAX[0]);
 g_outerObjects.push(new loraxFloor());
-g_outerObjects.push(newLorax);
+g_outerObjects.push(new lorax(LORAX[0]));
 
-let HEART = 
+const HEART = 
 [
     { idle: { src: "images/heart.png", frames: 2, fps: 2 } }
 ]
@@ -229,5 +228,3 @@ function waitForGOInit() {
 }
 
 waitForGOInit();
-
-// requestAnimationFrame(main);

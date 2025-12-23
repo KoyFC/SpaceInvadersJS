@@ -8,8 +8,7 @@ class EnemyProjectile extends BaseProjectile {
     onUpdate(dt) {
         if (g_player.isActive && checkCollision(this, g_player)) {
             this.isActive = false;
-            // TODO: Handle player hit
-            console.log("Player hit by enemy projectile!");
+            // console.log("Player hit by enemy projectile!");
             g_player.hit();
         }
     }
