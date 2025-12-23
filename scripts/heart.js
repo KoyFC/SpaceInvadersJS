@@ -63,8 +63,7 @@ class heart extends GameObject {
         this.currentAnimation.render(ctx, this.x, this.y, this.scale);
     }
 
-    deactivate() {
-        // this.isActive = false;
+    turnEmpty() {
         this.currentAnimation = this.emptyAnimation;
     }
 }

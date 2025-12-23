@@ -111,7 +111,7 @@ function handleEnemyDead() {
     g_tickMultiplier = Math.max(0.1, g_army.enemyCount / g_army.maxEnemies);
     console.log("Tick Multiplier updated to: " + g_tickMultiplier);
 
-    // TODO: Update number of projectiles
+    // TODO?: Update number of projectiles
 }
 
 function registerTicker(ticker) {
@@ -151,6 +151,23 @@ let g_army = new Army(5, 12, 16, 16);
 
 const g_playerProjectile = new PlayerProjectile(-100, -100);
 g_playerProjectile.isActive = false;
+
+let LORAX = 
+[
+    { idle: {src: "images/lorax.png", frames: 5, fps: 5} },
+]
+
+let HEART = 
+[
+    { idle: { src: "images/heart.png", frames: 2, fps: 2 } }
+]
+
+let newLorax = new lorax(LORAX[0]);
+g_outerObjects.push(newLorax);
+
+for (let i = 0; i < g_player.lives; i++) {
+    g_UIObjects.push(new heart(HEART[0], i));
+}
 
 
 // ---- GAME LOOP ----
@@ -245,28 +262,6 @@ function main(timestamp) {
     requestAnimationFrame(main);
 }
 
-let LORAX = 
-[
-    //Lorax
-    {
-        idle: {src: "images/lorax.png", frames: 5, fps: 5},  
-    },
-]
-
-let HEART = 
-[
-    { 
-        idle: { src: "images/heart.png", frames: 2, fps: 2 }
-    },
-]
-
-let newLorax = new lorax(LORAX[0]);
-g_outerObjects.push(newLorax);
-
-for (let i = 0; i < g_player.lives; i++) {
-    g_UIObjects.push(new heart(HEART[0], i));
-}
-
 function waitForGOInit() {
     let ready = g_gameObjects.every(go => go.isInitialized) 
                 && g_outerObjects.every(go => go.isInitialized);
@@ -274,12 +269,12 @@ function waitForGOInit() {
         requestAnimationFrame(waitForGOInit);
     } else {
         requestAnimationFrame(main);
+        if (!g_tickerTimeout) {
+            g_tickerTimeout = setTimeout(invokeTick, TICK_INTERVAL * g_tickMultiplier);
+        }
     }
 }
 
 waitForGOInit();
-if (!g_tickerTimeout) {
-    g_tickerTimeout = setTimeout(invokeTick, TICK_INTERVAL * g_tickMultiplier);
-}
 
 // requestAnimationFrame(main);

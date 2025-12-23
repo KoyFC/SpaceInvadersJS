@@ -17,7 +17,7 @@ class Player extends GameObject {
         this.currentIndex = 0;
 
         this.score = 0;
-        this.lives = 3;
+        this.lives = 5;
 
         loadImage("images/monkey2.png", (img) => {
             this.isInitialized = true;
@@ -140,7 +140,7 @@ class Player extends GameObject {
 
         for (const heart of hearts) {
             if (heart.slot == this.lives) {
-                heart.deactivate();
+                heart.turnEmpty();
                 break;
             }
         }
