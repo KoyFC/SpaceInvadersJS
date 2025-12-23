@@ -187,4 +187,13 @@ class Army extends GameObject {
     reverseDirection() {
         this.direction = (this.direction == Direction.RIGHT) ? Direction.LEFT : Direction.RIGHT;
     }
+
+    resetArmy() {
+        this.direction = Direction.RIGHT;
+        this.bottomEnemies = [];
+        this.leftBorderEnemies = [];
+        this.rightBorderEnemies = [];
+        this.spawnEnemies(5, 12, 16, 16);
+        this.enemyCount = this.maxEnemies;
+    }
 }

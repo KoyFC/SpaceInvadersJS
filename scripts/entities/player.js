@@ -17,7 +17,8 @@ class Player extends GameObject {
         this.currentIndex = 0;
 
         this.score = 0;
-        this.lives = 5;
+        this.maxLives = 5;
+        this.lives = 3;
 
         loadImage("images/monkey2.png", (img) => {
             this.isInitialized = true;
@@ -55,9 +56,16 @@ class Player extends GameObject {
         }   
     }
 
+    reset() {
+        this.x = (INTERNAL_WIDTH - this.width) / 2;
+        this.y = INTERNAL_HEIGHT - this.height - 22;
+
+        this.lives = this.maxLives;
+    }
+
     start() 
 	{ 
-        
+        this.updateHeartUI();
 	}
 
     update(dt) 
@@ -136,12 +144,14 @@ class Player extends GameObject {
 
         // deactivate one heart UI element
         if (typeof g_UIObjects === 'undefined') return;
-        const hearts = g_UIObjects.filter(obj => obj instanceof heart);
+        this.updateHeartUI();
+    }
 
+    updateHeartUI() {
+        const hearts = g_UIObjects.filter(obj => obj instanceof heart);
         for (const heart of hearts) {
-            if (heart.slot == this.lives) {
+            if (heart.slot >= this.lives) {
                 heart.turnEmpty();
-                break;
             }
         }
     }

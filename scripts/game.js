@@ -165,7 +165,7 @@ let HEART =
 let newLorax = new lorax(LORAX[0]);
 g_outerObjects.push(newLorax);
 
-for (let i = 0; i < g_player.lives; i++) {
+for (let i = 0; i < g_player.maxLives; i++) {
     g_UIObjects.push(new heart(HEART[0], i));
 }
 
