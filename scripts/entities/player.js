@@ -61,6 +61,9 @@ class Player extends GameObject {
         this.y = INTERNAL_HEIGHT - this.height - 22;
 
         this.lives = this.maxLives;
+        this.resetHeartUI();
+
+        this.score = 0;
     }
 
     start() 
@@ -110,7 +113,6 @@ class Player extends GameObject {
         this.x = clamp(this.x, 0, INTERNAL_WIDTH - this.width);
 
         this.previousFrameMoving = this.isMoving;
-        // this.isMoving = speedDirection != 0;
         this.isMoving = (leftPressed != rightPressed) && (this.x != previousX);
 
         if (this.isMoving != this.previousFrameMoving) {
@@ -122,14 +124,12 @@ class Player extends GameObject {
     {
         if (g_playerProjectile.isActive) return;
         
-        // console.log("Player fired projectile");
         g_playerProjectile.isActive = true;
         g_playerProjectile.x = this.x + this.width / 2 - g_playerProjectile.width / 2;
         g_playerProjectile.y = this.y;
     }
 
     hit() {
-        // decrement lives
         this.lives = Math.max(0, this.lives - 1);
 
         // If lives reached zero, freeze the game (stop updates and ticks)
@@ -139,10 +139,8 @@ class Player extends GameObject {
                 clearTimeout(g_tickerTimeout);
                 g_tickerTimeout = null;
             }
-            console.log('Game Over');
         }
 
-        // deactivate one heart UI element
         if (typeof g_UIObjects === 'undefined') return;
         this.updateHeartUI();
     }
@@ -151,8 +149,23 @@ class Player extends GameObject {
         const hearts = g_UIObjects.filter(obj => obj instanceof heart);
         for (const heart of hearts) {
             if (heart.slot >= this.lives) {
-                heart.turnEmpty();
+                heart.setEmpty();
             }
+            else {
+                heart.setFull();
+            }
+        }
+    }
+
+    resetHeartUI() {
+        for (let i = g_UIObjects.length - 1; i >= 0; i--) {
+            if (g_UIObjects[i] instanceof heart) {
+                g_UIObjects.splice(i, 1);
+            }
+        }
+
+        for (let i = 0; i < this.maxLives; i++) {
+            g_UIObjects.push(new heart(HEART[0], i));
         }
     }
 }

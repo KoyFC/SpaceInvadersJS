@@ -124,6 +124,8 @@ class Army extends GameObject {
         const index = Math.floor(Math.random() * this.bottomEnemies.length);
         const enemy = this.bottomEnemies[index];
 
+        if (!enemy.isInitialized) return;
+        
         // Get first inactive projectile or create a new one
         let projectile = null;
         for (const proj of this.enemyProjectiles) {
@@ -134,7 +136,6 @@ class Army extends GameObject {
         }
         if (!projectile) {
             projectile = new EnemyProjectile(-100, -100);
-            g_gameObjects.push(projectile);
             this.enemyProjectiles.push(projectile);
         }
 
@@ -190,9 +191,21 @@ class Army extends GameObject {
 
     resetArmy() {
         this.direction = Direction.RIGHT;
+        
+        for (let i = g_gameObjects.length - 1; i >= 0; i--) {
+            if (g_gameObjects[i] instanceof Enemy) {
+                unregisterTicker(g_gameObjects[i]);
+                g_gameObjects.splice(i, 1);
+            } else if (g_gameObjects[i] instanceof EnemyProjectile) {
+                g_gameObjects.splice(i, 1);
+            }
+        }
+
         this.bottomEnemies = [];
         this.leftBorderEnemies = [];
         this.rightBorderEnemies = [];
+        this.enemyProjectiles = [];
+        
         this.spawnEnemies(5, 12, 16, 16);
         this.enemyCount = this.maxEnemies;
     }
