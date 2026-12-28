@@ -165,7 +165,7 @@ g_outerObjects.push(new lorax(LORAX[0]));
 
 const HEART = 
 [
-    { idle: { src: "images/heart.png", frames: 2, fps: 2 } }
+    { idle: { src: "images/Heart.png", frames: 2, fps: 2 } }
 ]
 for (let i = 0; i < g_player.maxLives; i++) {
     g_UIObjects.push(new heart(HEART[0], i));
